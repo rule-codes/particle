@@ -4,8 +4,6 @@ public import Picture_Coder
 extension Particles.Cards: Picture.Coder.Drawing {
     public static var kind: Swift.String { "Particles.Cards" }
 
-    /// The cards' rectangle and scale, and each card: its centre, its two half sides, its cut, its colour, its
-    /// brightness, glint, shine, blur and distance.
     public func write(into writer: inout Picture.Coder.Writer) throws(Picture.Coder.Error) {
         writer.rectangle(frame)
         writer.double(scale)

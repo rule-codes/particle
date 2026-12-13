@@ -2,7 +2,6 @@ import Numeric
 public import Picture
 
 extension Particles.Confetti {
-    /// One scrap of confetti: how it flies, its size, its cut and its colour.
     public struct Piece: Sendable {
         public var flight: Particles.Flight
         public var width: Double
@@ -21,9 +20,6 @@ extension Particles.Confetti {
 }
 
 extension Particles.Confetti.Piece {
-    /// A scrap thrown from a place at a velocity `launch` seconds after the confetti's start, its drag, its fall,
-    /// its flutter, its size and its cut from fifteen draws and its colour one of `colours`: half are strips, three
-    /// in ten squares and the rest discs. Nil for no colours, or a flight the draws do not give.
     public init?(from origin: Point<3, Double>, after launch: Double, velocity: Vector<3, Double>, colours: [Picture.Color], draws: Particles.Draws) {
         guard !colours.isEmpty else { return nil }
         let drag = 2.2 + 1.5 * draws[0]

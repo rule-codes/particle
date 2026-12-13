@@ -1,21 +1,13 @@
 public import Picture
 
 extension Particles {
-    /// Cards laid over a rectangle of the picture far to near into a raster of their own, handed to a renderer
-    /// as one image. Cards are a description until their pixels are asked for, by `raster` or by a renderer
-    /// drawing their `image`, which names them as its source. Paper hides what is behind it, so cards are sorted by distance, farthest first and, at
-    /// equal distances, in the order they were added, and each is put over what is drawn so far.
     public struct Cards: Sendable, Hashable {
-        /// The rectangle of the picture the raster covers.
         public let frame: Picture.Plane.Rectangle
 
-        /// Pixels of the raster to a unit of the picture.
         public let scale: Double
 
-        /// The cards so far.
         public private(set) var cards: [Particles.Card]
 
-        /// No cards yet over a rectangle at a scale.
         public init(frame: Picture.Plane.Rectangle, scale: Double = 1) {
             self.frame = frame
             self.scale = scale > 0 && scale.isFinite ? scale : 1
@@ -25,12 +17,10 @@ extension Particles {
 }
 
 extension Particles.Cards {
-    /// Adds a card.
     public mutating func add(_ card: Particles.Card) {
         cards.append(card)
     }
 
-    /// The raster's width and height in pixels.
     var size: (width: Int, height: Int) {
         (
             Int(Swift.max(((frame.urx.underlying - frame.llx.underlying) * scale).rounded(.up), 0)),
@@ -38,7 +28,6 @@ extension Particles.Cards {
         )
     }
 
-    /// The cards drawn now, far to near, as working pixels.
     public var raster: Raster<Picture.Pixel> {
         let (width, height) = size
         var pixels = [SIMD4<Float>](repeating: .zero, count: width * height)
@@ -59,7 +48,6 @@ extension Particles.Cards {
         return raster
     }
 
-    /// One card put over the pixels whose centres lie within its extent.
     func draw(_ card: Particles.Card, into pixels: inout [SIMD4<Float>], width: Int, height: Int) {
         let center = ((card.center[0] - frame.llx.underlying) * scale, (card.center[1] - frame.lly.underlying) * scale)
         let across = (card.across.x * scale, card.across.y * scale)
@@ -114,20 +102,16 @@ extension Particles.Cards {
         }
     }
 
-    /// The cards as an image placed over their rectangle, naming the cards as its source: the renderer that
-    /// draws it lays them, once.
     public var image: Picture.Image {
         Picture.Image(self, placement: Particles.placement(of: frame, scale: scale))
     }
 
-    /// The cards as an element: their rectangle filled with the image, over what is behind.
     public var element: Picture.Element {
         .fill(Particles.path(of: frame), .image(image))
     }
 }
 
 extension Particles.Cards: Picture.Image.Drawing {
-    /// The cards drawn, as `raster` draws them; they draw nothing through the renderer.
     public func raster(through renderer: Picture.Renderer) throws(Picture.Renderer.Error) -> Raster<Picture.Pixel> {
         raster
     }

@@ -19,11 +19,14 @@ extension `Particles Tests`.`A formation walks grains from form to form` {
 
         func cast(_ grains: [Int], in setting: Double) -> Formation.Cast {
             let last = Double(Swift.max(grains.indices.last ?? 0, 1))
-            return Formation.Cast(order: { Double($0) / last }) { _ in
-                Formation.Pose { grain in
-                    Particles.Dot(x: Double(grain) * setting, y: height, radius: 1, color: .white, strength: 1)
+            return Formation.Cast(
+                order: { Double($0) / last },
+                pose: { _ in
+                    Formation.Pose { grain in
+                        Particles.Dot(x: Double(grain) * setting, y: height, radius: 1, color: .white, strength: 1)
+                    }
                 }
-            }
+            )
         }
     }
 

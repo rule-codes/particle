@@ -10,6 +10,7 @@ extension Particles.Formation {
 
         public init(_ formation: Particles.Formation<Grain, Setting, Failure>, _ grains: [Grain], in setting: Setting) throws(Failure) {
             var casts: [Cast] = []
+            casts.reserveCapacity(formation.steps.count)
             for step in formation.steps { casts.append(try step.form.cast(grains, in: setting)) }
             self.formation = formation
             self.grains = grains

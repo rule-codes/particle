@@ -2,8 +2,6 @@ import Numeric
 import Picture
 
 extension Particles.Light {
-    /// A light being drawn: the sums of its pixels, premultiplied red, green, blue and alpha, row by row, and the
-    /// weights of the footprint being spread, kept between footprints so that they are not made anew.
     struct Sums {
         let light: Particles.Light
         var values: [SIMD4<Float>]
@@ -29,7 +27,6 @@ extension Particles.Light.Sums {
 }
 
 extension Particles.Light {
-    /// The light drawn: every addition spread in the order it was added.
     var sums: [SIMD4<Float>] {
         var sums = Sums(self)
         for addition in additions {
@@ -44,7 +41,6 @@ extension Particles.Light {
 }
 
 extension Particles.Light.Sums {
-    /// Spreads a mote's light at its position.
     mutating func add(_ mote: Particles.Mote) {
         let total = total(of: mote)
         guard total != .zero else { return }
@@ -52,7 +48,6 @@ extension Particles.Light.Sums {
         point(x: at.x, y: at.y, radius: Swift.max(mote.spread * scale, footprint), total: total)
     }
 
-    /// Spreads the light of a trail, as `Particles.Light.add(trail:persistence:)` describes it.
     mutating func add(trail motes: [Particles.Mote], persistence: Double) {
         guard let first = motes.first else { return }
         guard motes.contains(where: { $0 != first }) else { return add(first) }
@@ -75,7 +70,6 @@ extension Particles.Light.Sums {
         }
     }
 
-    /// Spreads light over a soft disc at a point of the raster.
     mutating func point(x: Double, y: Double, radius: Double, total: SIMD4<Float>) {
         guard x.isFinite, y.isFinite, radius.isFinite else { return }
         let inverse = 1 / (radius * radius)
@@ -92,10 +86,6 @@ extension Particles.Light.Sums {
         )
     }
 
-    /// Spreads light over a soft disc swept from one point of the raster to another: at each pixel centre the
-    /// integral along the piece of `(1 − d²/R²)²`, which for a centre at a distance a across the piece and t
-    /// along it is the antiderivative `c²t − 2ct³/3R² + t⁵/5R⁴`, c = 1 − a²/R², taken over the part of the
-    /// piece within the radius.
     mutating func line(from start: (x: Double, y: Double), to end: (x: Double, y: Double), radius: Double, total: SIMD4<Float>) {
         let (across, down) = (end.x - start.x, end.y - start.y)
         let length = (across * across + down * down).squareRoot()
@@ -145,9 +135,6 @@ extension Particles.Light.Sums {
         )
     }
 
-    /// Spreads a whole light over the pixels of rows, each row over its span of columns, in proportion to the
-    /// weights: the weights are found once for every pixel, those outside the raster too, so that their sum is
-    /// the whole footprint's wherever it lies, and each pixel inside the raster then takes its share.
     @inline(__always)
     mutating func deposit(
         rows: (low: Int, high: Int),

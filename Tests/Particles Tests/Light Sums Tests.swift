@@ -10,7 +10,6 @@ extension `Particles Tests` {
 extension `Particles Tests`.`A swept disc spreads the same bits as the plain spreading` {
     typealias Tests = `Particles Tests`
 
-    /// The swept disc as it was first written: every weight appended to a growing array, read back by subscript.
     static func line(
         into values: inout [SIMD4<Float>],
         width: Int,

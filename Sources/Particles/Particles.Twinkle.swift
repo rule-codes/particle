@@ -1,10 +1,7 @@
 public import Picture
 
 extension Particles {
-    /// A brief star of light at a point: rays of light through the point and a glow at its core, which grow
-    /// from nothing, shine and shrink back to nothing over the moment, turning as they go.
     public struct Twinkle: Sendable, Hashable {
-        /// The star's center.
         public var place: Picture.Plane.Point<2>
         public var style: Style
 

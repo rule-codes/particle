@@ -3,11 +3,7 @@ public import Picture
 import Standard_Library_Extensions
 
 extension Particles {
-    /// A streak of light that sweeps once across a shape: a band, slanted from upright, brightest along its
-    /// middle and clear at its sides, painted only where the shape is, glowing and adding its light to what
-    /// is behind. It sets out clear of the shape on one side and ends clear of it on the other.
     public struct Glint: Sendable, Hashable {
-        /// The shape the light falls on, such as a text's path where it stands.
         public var shape: Picture.Plane.Path
         public var style: Style
 
@@ -19,14 +15,10 @@ extension Particles {
 }
 
 extension Particles.Glint {
-    /// The way the band travels: across it, x turned toward y by the slant.
     var direction: (x: Double, y: Double) {
         (Double.cos(style.slant), Double.sin(style.slant))
     }
 
-    /// How far along the band's way its middle stands at a sweep: from half a band before the shape's box to
-    /// half a band past it, evenly, so at 0 and at 1 no point of the shape is under the band, and the middle
-    /// never goes back as the sweep grows. Nil for a shape that covers nothing.
     public func middle(at moment: Moment) -> Double? {
         guard let box = shape.boundingBox else { return nil }
         let way = direction
@@ -39,9 +31,6 @@ extension Particles.Glint {
         return low - half + (high - low + style.width) * moment.swept
     }
 
-    /// The band's paint at a moment: a gradient across the band, clear at its sides and the colour, faded by
-    /// its strength and the moment's light, at its middle. Nil when the band is off the shape: before the
-    /// sweep starts, after it ends, or with no light.
     public func band(at moment: Moment) -> Picture.Paint.Linear? {
         guard moment.swept > 0, moment.swept < 1, moment.light > 0, style.width > 0, let middle = middle(at: moment) else { return nil }
         let way = direction

@@ -2,10 +2,6 @@ import Numeric
 public import Picture
 
 extension Picture {
-    /// A twinkle at a moment: each ray a glow drawn out along its angle, turned on by `turn × shone`, to its
-    /// length times the shine and thinned to its width times the shine, and a glow at the core of the base plus
-    /// the radius times the shine, all in the colours faded by the shine, in a layer that adds their light to what is
-    /// behind. Outside the shine it is empty.
     public init(_ twinkle: Particles.Twinkle, at moment: Particles.Twinkle.Moment) {
         let shine = moment.shine
         guard shine > 0 else {

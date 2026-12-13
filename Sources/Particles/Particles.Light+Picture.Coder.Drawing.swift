@@ -4,8 +4,6 @@ public import Picture_Coder
 extension Particles.Light: Picture.Coder.Drawing {
     public static var kind: Swift.String { "Particles.Light" }
 
-    /// The light's rectangle, scale and footprint, and what was added to it in order: a mote, a trail of motes
-    /// with its persistence, or another light. Its width and height follow from the rest and are not written.
     public func write(into writer: inout Picture.Coder.Writer) throws(Picture.Coder.Error) {
         writer.rectangle(frame)
         writer.double(scale)
@@ -43,6 +41,7 @@ extension Particles.Light: Picture.Coder.Drawing {
             case 1:
                 let length = Int(bitPattern: try reader.count(least: 56))
                 var motes: [Particles.Mote] = []
+                motes.reserveCapacity(length)
                 for _ in 0..<length { motes.append(try Self.mote(from: &reader)) }
                 additions.append(.trail(motes, persistence: try reader.double()))
 
@@ -55,7 +54,6 @@ extension Particles.Light: Picture.Coder.Drawing {
         }
     }
 
-    /// A mote: its position, its radius, its colour, its strength and its blur.
     static func write(_ mote: Particles.Mote, into writer: inout Picture.Coder.Writer) {
         writer.point(mote.position)
         writer.double(mote.radius)

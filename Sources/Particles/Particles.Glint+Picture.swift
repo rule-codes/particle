@@ -1,8 +1,6 @@
 public import Picture
 
 extension Picture {
-    /// A glint at a moment: the shape filled with the band of `band(at:)`, glowing by its glow, in a layer that adds its
-    /// light to what is behind. With no band it is empty.
     public init(_ glint: Particles.Glint, at moment: Particles.Glint.Moment) {
         guard let band = glint.band(at: moment) else {
             self = .empty

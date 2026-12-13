@@ -1,9 +1,6 @@
 public import Picture
 
 extension Particles.Twinkle {
-    /// A twinkle's look: its rays and their colour, the colour of its core, the core's radius, a `base` it
-    /// has at any shine and a `radius` that grows with the shine, and how far it turns over the whole
-    /// twinkle, in radians.
     public struct Style: Sendable, Hashable {
         public var rays: [Ray]
         public var color: Picture.Color

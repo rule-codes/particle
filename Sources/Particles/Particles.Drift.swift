@@ -43,11 +43,14 @@ extension Particles.Drift: Particles.Form {
     public typealias Failure = Never
 
     public func cast(_ grains: [Particles.Draws], in setting: Void) -> Particles.Formation<Particles.Draws, Void, Never>.Cast {
-        Particles.Formation<Particles.Draws, Void, Never>.Cast(order: { _ in 0 }) { clock in
-            Particles.Formation<Particles.Draws, Void, Never>.Pose { draws in
-                Particles.Dot(mote: mote(of: draws, after: clock.seconds))
+        Particles.Formation<Particles.Draws, Void, Never>.Cast(
+            order: { _ in 0 },
+            pose: { clock in
+                Particles.Formation<Particles.Draws, Void, Never>.Pose { draws in
+                    Particles.Dot(mote: mote(of: draws, after: clock.seconds))
+                }
             }
-        }
+        )
     }
 }
 

@@ -68,7 +68,6 @@ extension `Particles Tests`.`Light and cards are descriptions, drawn by the rend
         return cards
     }
 
-    /// FNV-1a of every component's bits, in row order.
     static func digest(_ raster: Raster<Picture.Pixel>) -> UInt64 {
         var hash: UInt64 = 0xcbf2_9ce4_8422_2325
         for pixel in raster.pixels {
@@ -88,7 +87,6 @@ extension `Particles Tests`.`Light and cards are descriptions, drawn by the rend
         return raster
     }
 
-    /// The digests of what light and cards draw, recorded with colours on the sRGB curve in double precision.
     static let recorded: [String: UInt64] = [
         "bloomed": 18_172_267_169_337_734_766, "cards": 5_932_918_199_839_255_343, "cards drawn": 9_196_228_173_540_443_515,
         "light": 6_805_933_833_124_377_133, "light drawn": 454_025_631_783_596_875,
@@ -141,7 +139,6 @@ extension `Particles Tests`.`Light and cards are descriptions, drawn by the rend
         #expect(try Self.drawn([cards.element]) == Self.drawn([laid]))
     }
 
-    /// How many times a light was drawn.
     struct Count: Sendable {
         struct Draws {
             var count = 0
@@ -152,7 +149,6 @@ extension `Particles Tests`.`Light and cards are descriptions, drawn by the rend
         var value: Int { drawn.withLock { $0.count } }
     }
 
-    /// A light that counts how often it is drawn.
     struct Counted: Picture.Image.Drawing {
         let light: Particles.Light
         let count: Count
@@ -167,7 +163,6 @@ extension `Particles Tests`.`Light and cards are descriptions, drawn by the rend
         }
     }
 
-    /// Three images of one counted light, placed apart.
     static func counted(_ count: Count) -> Picture {
         let placements = [0.0, 1, 2].map { shift in Picture.Transform(rows: [[1 / 1.5, 0, shift], [0, 1 / 1.5, 0]]) }
         return Picture(placements.map { placement in Picture.Element.fill(area, .image(Picture.Image(Counted(light: light, count: count), placement: placement))) })
@@ -215,7 +210,6 @@ extension `Particles Tests`.`Light and cards are descriptions, drawn by the rend
         #expect(try read.bytes() == bytes)
     }
 
-    /// The light's and the cards' rectangle.
     static var area: Picture.Plane.Path {
         let corners: [Picture.Plane.Point<2>] = [at(0, 0), at(120, 0), at(120, 80), at(0, 80)]
         let sides = zip(corners, corners.dropFirst() + corners.prefix(1)).map { Picture.Plane.Path.Segment.line(.init(start: $0, end: $1)) }

@@ -36,7 +36,6 @@ import Timeline
         )
     }
 
-    /// The moments the lead ring is still out: its own spread is the moment's times 1 + 3 × 0.06.
     static let spreads = stride(from: 0.01, to: 1 / 1.18, by: 0.01).map { $0 }
 
     @Test func `a shockwave not yet thrown or gone by draws nothing`() {

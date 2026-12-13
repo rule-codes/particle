@@ -3,21 +3,14 @@ public import Picture
 import Vector_Angle
 
 extension Particles {
-    /// Scraps of coloured paper in the air, seen through a lens that is sharp at one distance: near scraps are large
-    /// and soft, and a scrap glints where it turns toward the light. Lengths are the view's own, sized for a frame
-    /// about a thousand high.
     public struct Confetti: Sendable {
-        /// The scraps, each with the seconds after the start at which it leaves.
         public var pieces: [Piece]
 
-        /// The distance from the eye at which a scrap is sharp, and how soft one nearer is.
         public var distance: Double
         public var aperture: Double
 
-        /// How much darker a scrap turned from the eye is.
         public var shade: Double
 
-        /// The light the scraps catch.
         public var sheen: Particles.Sheen
 
         public init(pieces: [Piece], distance: Double = 1600, aperture: Double = 14, shade: Double = 0.62, sheen: Particles.Sheen = Self.light) {
@@ -31,7 +24,6 @@ extension Particles {
 }
 
 extension Particles.Confetti {
-    /// A warm light over the eye's left shoulder.
     public static let light = Particles.Sheen(
         toward: Vector<3, Double>.Unit(azimuth: -0.566729, elevation: 0.855245),
         sharpness: 14,
@@ -39,7 +31,6 @@ extension Particles.Confetti {
         color: Picture.Color(red: 1, green: 0.96, blue: 0.9)
     )
 
-    /// The scraps of a burst at a place: most thrown up in a fan, the rest every way.
     public static func burst(from origin: Point<3, Double>, _ population: Particles.Population, colours: [Picture.Color]) -> [Piece] {
         population.particles.compactMap { particle in
             let draws = population.draws(of: particle)
@@ -50,8 +41,6 @@ extension Particles.Confetti {
         }
     }
 
-    /// Scraps that drift down from above a frame of this size seen from `distance`, the first at once and the last
-    /// after `span` seconds, more of them early.
     public static func drift(over width: Double, _ height: Double, distance: Double = 1600, for span: Double, _ population: Particles.Population, colours: [Picture.Color]) -> [Piece] {
         population.particles.compactMap { particle in
             let draws = population.draws(of: particle)
@@ -63,8 +52,6 @@ extension Particles.Confetti {
         }
     }
 
-    /// The scraps some seconds after the start as they are seen, those out of the view left out, each growing from
-    /// nothing over its first twentieth of a second and faded near what is to be kept clear.
     public func cards(after seconds: Double, through view: Particles.View, clearing clearances: [Particles.Clearance] = []) -> [Particles.Card] {
         pieces.compactMap { piece in
             let grown = min(piece.flight.flown(after: seconds) / 0.05, 1)
