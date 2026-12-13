@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "particles",
+    name: "particle",
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
     products: [
-        .library(name: "Particles", targets: ["Particles"])
+        .library(name: "Particle", targets: ["Particle"])
     ],
     traits: [],
     dependencies: [
@@ -29,7 +29,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "Particles",
+            name: "Particle",
             dependencies: [
                 .product(name: "Ballistics", package: "ballistics"),
                 .product(name: "Matrix", package: "matrix"),
@@ -47,12 +47,13 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "Particles Tests",
+            name: "Particle Tests",
             dependencies: [
-                .target(name: "Particles"),
+                .target(name: "Particle"),
                 .product(name: "ISO 14496-22 Test Support", package: "iso-14496-22"),
                 .product(name: "Lock", package: "lock"),
                 .product(name: "Numeric", package: "numeric"),
+                .product(name: "Picture", package: "picture"),
                 .product(name: "Picture CPU", package: "picture"),
                 .product(name: "Picture Coder", package: "picture"),
                 .product(name: "Picture Test Support", package: "picture"),
