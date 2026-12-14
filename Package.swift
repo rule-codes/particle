@@ -11,7 +11,6 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/ballistics", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-14496-22", branch: "main"),
-        .package(url: "https://github.com/rule-codes/lock", branch: "main"),
         .package(url: "https://github.com/rule-codes/matrix", branch: "main"),
         .package(url: "https://github.com/rule-codes/mesh", branch: "main"),
         .package(url: "https://github.com/rule-codes/numeric", branch: "main"),
@@ -51,7 +50,6 @@ let package = Package(
             dependencies: [
                 .target(name: "Particle"),
                 .product(name: "ISO 14496-22 Test Support", package: "iso-14496-22"),
-                .product(name: "Lock", package: "lock"),
                 .product(name: "Numeric", package: "numeric"),
                 .product(name: "Picture", package: "picture"),
                 .product(name: "Picture CPU", package: "picture"),

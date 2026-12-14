@@ -1,8 +1,8 @@
-import Lock
 import Particle
 import Picture_CPU
 import Picture_Coder
 import Standard_Library_Extensions
+import Synchronization
 import Testing
 
 extension `Particle Tests` {
@@ -139,14 +139,10 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
         #expect(try Self.drawn([cards.element]) == Self.drawn([laid]))
     }
 
-    struct Count: Sendable {
-        struct Draws {
-            var count = 0
-        }
+    final class Count: Sendable {
+        let drawn = Mutex(0)
 
-        let drawn = Lock(Draws())
-
-        var value: Int { drawn.withLock { $0.count } }
+        var value: Int { drawn.withLock { $0 } }
     }
 
     struct Counted: Picture.Image.Drawing {
@@ -158,7 +154,7 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
         func hash(into hasher: inout Hasher) { hasher.combine(light) }
 
         func raster(through renderer: Picture.Renderer) throws(Picture.Renderer.Error) -> Raster<Picture.Pixel> {
-            count.drawn.withLock { $0.count += 1 }
+            count.drawn.withLock { $0 += 1 }
             return try light.raster(through: renderer)
         }
     }
