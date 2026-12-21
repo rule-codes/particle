@@ -140,9 +140,9 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
     }
 
     final class Count: Sendable {
-        let drawn = Mutex(0)
+        let drawn = Atomic<Int>(0)
 
-        var value: Int { drawn.withLock { $0 } }
+        var value: Int { drawn.load(ordering: .sequentiallyConsistent) }
     }
 
     struct Counted: Picture.Image.Drawing {
@@ -154,7 +154,7 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
         func hash(into hasher: inout Hasher) { hasher.combine(light) }
 
         func raster(through renderer: Picture.Renderer) throws(Picture.Renderer.Error) -> Raster<Picture.Pixel> {
-            count.drawn.withLock { $0 += 1 }
+            count.drawn.add(1, ordering: .sequentiallyConsistent)
             return try light.raster(through: renderer)
         }
     }
