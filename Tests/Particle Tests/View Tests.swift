@@ -15,7 +15,7 @@ extension `Particle Tests`.`A view sees a place as its camera does` {
     @Test
     func `Position and distance are the camera's sight, bit for bit`() throws {
         let camera = try Tests.camera()
-        let model = Matrix<4, 4, Double>.rotation(aboutX: -0.8)
+        let model = Matrix<4, 4, Double>.rotation(aboutX: Angle.Radian.Value(-0.8))
         let view = Particle.View(camera: camera, viewport: Self.viewport, model: model)
         for particle in Tests.population.particles.prefix(300) {
             let place = Particle.Box(center: Point(x: 0, y: 0, z: 0), size: Vector(x: 8, y: 8, z: 8)).home(Tests.population.draws(of: particle)).place
