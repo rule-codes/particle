@@ -60,7 +60,7 @@ extension Particle.Trace {
 }
 
 extension Particle.Trace {
-    public var length: Double { running.last ?? 0 }
+    public var length: Double { running[running.index(before: running.endIndex)] }
 
     func spot(at distance: Double) -> (piece: Int, share: Double) {
         var (from, to) = (running.startIndex, running.endIndex - 1)

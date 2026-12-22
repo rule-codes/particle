@@ -54,3 +54,6 @@ extension Particle.Confetti.Piece {
         self.init(flight: flight, width: width, height: height, cut: cut, colour: colours[Int(draws[14] * Double(colours.count)) % colours.count])
     }
 }
+
+extension Particle.Confetti.Piece: Swift.Equatable {}
+extension Particle.Confetti.Piece: Swift.Hashable {}

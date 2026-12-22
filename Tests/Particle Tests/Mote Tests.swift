@@ -40,4 +40,20 @@ extension `Particle Tests`.`A mote mixes part of the way to another` {
         #expect(bent.position != mixed.position)
         #expect(bent.radius == mixed.radius && bent.color == mixed.color && bent.strength == mixed.strength)
     }
+
+    @Test
+    func `A mote of a sight takes its place, scale and blur, fades by its strength, and a dark dot has none`() {
+        let sight = Particle.View.Sight(position: Tests.at(4, 5), depth: 1, distance: 2, scale: 2, blur: 0.5)
+        let mote = Particle.Mote(sight, size: 3, color: .white, strength: 0.8)
+        #expect(mote == Particle.Mote(position: Tests.at(4, 5), radius: 6, color: .white, strength: 0.8, blur: 0.5))
+        #expect(mote.faded(by: 0.5).strength == 0.4)
+        let dark = Particle.Dot.dark(at: Tests.at(3, 4))
+        #expect(dark.mote.position == Tests.at(3, 4) && dark.mote.strength == 0)
+    }
+
+    @Test
+    func `A shutter gives the seconds of its instants`() {
+        let shutter = Particle.Shutter(open: Tests.seconds(500), samples: 3)
+        #expect(shutter.seconds(closing: Tests.seconds(1000)) == [0.5, 0.75, 1])
+    }
 }

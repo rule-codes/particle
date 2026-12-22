@@ -24,6 +24,14 @@ import Testing
         #expect(Swift.abs((band.start[0] + band.end[0]) / 2 - 300) < 1e-9)
     }
 
+    @Test func `a glint without a glow is its band alone, laid lighter`() throws {
+        var glint = Self.glint()
+        glint.style.glow = nil
+        let moment = Particle.Glint.Moment(swept: 0.5)
+        let band = try #require(glint.band(at: moment))
+        #expect(Picture(glint, at: moment) == [.layer(Picture.Layer([.fill(glint.shape, .linear(band))], operator: .lighter))])
+    }
+
     @Test func `a glint's middle never goes back as it sweeps, at any slant`() throws {
         for slant in [0, 0.4, -1.1, 2.5] {
             let glint = Self.glint(slant: slant)

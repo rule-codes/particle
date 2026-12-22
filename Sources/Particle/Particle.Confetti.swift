@@ -82,3 +82,6 @@ extension Particle.Confetti {
         }
     }
 }
+
+extension Particle.Confetti: Swift.Equatable {}
+extension Particle.Confetti: Swift.Hashable {}

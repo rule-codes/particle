@@ -140,4 +140,15 @@ extension `Particle Tests`.`Cards are paper laid far to near` {
         #expect(abs(faded.alpha - 0.25) < 1e-6)
         #expect(abs(faded.color.red - 0.25 * full.color.red) < 1e-6 && abs(faded.color.blue - 0.25 * full.color.blue) < 1e-6)
     }
+
+    @Test
+    func `Of two cards at one distance the one added later is on top`() {
+        let red = Particle.Card(center: Tests.at(50, 50), across: Vector(x: 20, y: 0), along: Vector(x: 0, y: 20), color: Self.red)
+        let blue = Particle.Card(center: Tests.at(50, 50), across: Vector(x: 20, y: 0), along: Vector(x: 0, y: 20), color: Self.blue)
+        for order in [[red, blue], [blue, red]] {
+            var cards = Particle.Cards(frame: Self.frame)
+            for card in order { cards.add(card) }
+            #expect(cards.raster[x: 50, y: 50].color.blue == (order[1] == blue ? 1 : 0))
+        }
+    }
 }

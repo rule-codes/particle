@@ -56,3 +56,6 @@ extension Particle.View {
         Picture.Scene.Camera.direction(vector, through: eye)
     }
 }
+
+extension Particle.View: Swift.Equatable {}
+extension Particle.View: Swift.Hashable {}

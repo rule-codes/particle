@@ -95,6 +95,29 @@ extension `Particle Tests`.`A formation walks grains from form to form` {
         #expect(light.sum.w > 0)
         #expect(Self.walk.behind(Self.walk.clock(Tests.seconds(0))).elements.isEmpty)
     }
+
+    @Test
+    func `A step without a passage or dimming is reached at once and kept at full strength, and a cast draws nothing of its own`() {
+        let formation = Formation(
+            [
+                Formation.Step(Row(height: 0)),
+                Formation.Step(Row(height: 50)),
+                Formation.Step(Row(height: 100), by: { _ in Self.passage }),
+            ],
+            rate: .thirty
+        )
+        let walk = Formation.Walk(formation, Array(0..<5), in: 10)
+        func first(at thousandths: Int) -> Particle.Dot? {
+            let clock = walk.clock(Tests.seconds(thousandths))
+            return walk.dot(0, walk.poses(clock), clock)
+        }
+        #expect(first(at: 0)?.mote.position == Tests.at(0, 50))
+        #expect(first(at: 1250).map { $0.mote.position[1] > 50 && $0.mote.position[1] < 100 && $0.mote.strength == 1 } == true)
+        let clock = walk.clock(Tests.seconds(0))
+        let picture: Picture = [.fill(.circle(center: Tests.at(1, 1), radius: 1), .solid(.white))]
+        #expect(walk.behind(clock) == [])
+        #expect(walk.over(clock, picture) == picture)
+    }
 }
 
 extension `Particle Tests` {
