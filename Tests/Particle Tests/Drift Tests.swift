@@ -48,7 +48,7 @@ extension `Particle Tests`.`A drift carries motes through a box and wraps them i
     func `A drift is a formation of one step whose walk gives its motes`() {
         let drift = Self.drift()
         let walk = Particle.Formation<Particle.Draws, Void, Never>.Walk(
-            Particle.Formation([.init(drift)], rate: .thirty),
+            Particle.Formation([.init(drift)], rate: `Particle Tests`.thirty),
             drift.grains,
             in: ()
         )

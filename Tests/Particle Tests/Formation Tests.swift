@@ -38,7 +38,7 @@ extension `Particle Tests`.`A formation walks grains from form to form` {
                 Formation.Step(Row(height: 0)),
                 Formation.Step(Row(height: 100), by: { _ in Self.passage }, dimming: { _, share in share }),
             ],
-            rate: .thirty
+            rate: `Particle Tests`.thirty
         )
         return Formation.Walk(formation, Array(0..<5), in: 10)
     }()
@@ -51,12 +51,12 @@ extension `Particle Tests`.`A formation walks grains from form to form` {
 
     @Test
     func `A clock reads its instant as frames at its rate and as seconds`() {
-        let clock = Particle.Clock(Tests.seconds(1500), opened: Tests.seconds(1000), rate: .thirty)
+        let clock = Particle.Clock(Tests.seconds(1500), opened: Tests.seconds(1000), rate: `Particle Tests`.thirty)
         #expect(clock.position == 45)
         #expect(clock.opened == 30)
         #expect(clock.seconds == 1.5)
-        #expect(Particle.Clock(Tests.seconds(1500), rate: .thirty).opened == 45)
-        #expect(Self.walk.clock(Tests.seconds(1500)) == Particle.Clock(Tests.seconds(1500), rate: .thirty))
+        #expect(Particle.Clock(Tests.seconds(1500), rate: `Particle Tests`.thirty).opened == 45)
+        #expect(Self.walk.clock(Tests.seconds(1500)) == Particle.Clock(Tests.seconds(1500), rate: `Particle Tests`.thirty))
     }
 
     @Test
@@ -82,7 +82,7 @@ extension `Particle Tests`.`A formation walks grains from form to form` {
 
     @Test
     func `A formation of no steps sees nothing and adds no light`() {
-        let empty = Formation.Walk(Formation([], rate: .thirty), Array(0..<3), in: 1)
+        let empty = Formation.Walk(Formation([], rate: `Particle Tests`.thirty), Array(0..<3), in: 1)
         let clock = empty.clock(Tests.seconds(500))
         #expect(empty.dot(0, empty.poses(clock), clock) == nil)
         let light = empty.light(at: Tests.seconds(500), shutter: .closed, frame: Tests.rectangle(0, 0, 50, 120), persistence: 0, faintest: 0)
@@ -104,7 +104,7 @@ extension `Particle Tests`.`A formation walks grains from form to form` {
                 Formation.Step(Row(height: 50)),
                 Formation.Step(Row(height: 100), by: { _ in Self.passage }),
             ],
-            rate: .thirty
+            rate: `Particle Tests`.thirty
         )
         let walk = Formation.Walk(formation, Array(0..<5), in: 10)
         func first(at thousandths: Int) -> Particle.Dot? {

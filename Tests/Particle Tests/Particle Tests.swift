@@ -14,6 +14,14 @@ extension `Particle Tests` {
         }
     }
 
+    static let thirty: Rate = {
+        do throws(Rate.Error) {
+            return try Rate(30)
+        } catch {
+            preconditionFailure("thirty a second is a rate")
+        }
+    }()
+
     static func length(_ x: Double, _ y: Double, _ z: Double) -> Double {
         (x * x + y * y + z * z).squareRoot()
     }

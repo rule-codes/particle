@@ -17,11 +17,23 @@ extension Particle.Shutter {
     public static var closed: Self { Self(open: .zero, samples: 1) }
 
     public func instants(closing instant: Rational) -> [Rational] {
-        guard Int(clamping: samples) > 1, open.polarity == .positive else { return [instant] }
-        return Timeline.instants(samples, from: instant - open, to: instant, weights: Swift.repeatElement(Rational.one, count: Int(clamping: samples) - 1))
+        sampled(closing: instant) { $0 }
     }
 
     public func seconds(closing instant: Rational) -> [Double] {
-        instants(closing: instant).map { $0.approximation(as: Double.self) }
+        sampled(closing: instant) { $0.approximation(as: Double.self) }
+    }
+
+    private func sampled<Value>(closing instant: Rational, _ value: (Rational) -> Value) -> [Value] {
+        let count = Int(clamping: samples)
+        guard count > 1, open.polarity == .positive else { return [value(instant)] }
+        let gap: Rational
+        do throws(Rational.Error) {
+            gap = try open.divided(by: Rational(count - 1))
+        } catch {
+            preconditionFailure("More than one sample leaves a gap")
+        }
+        let opened = instant - open
+        return (0..<count).map { value(opened + Rational($0) * gap) }
     }
 }
