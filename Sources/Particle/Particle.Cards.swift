@@ -105,6 +105,10 @@ extension Particle.Cards {
     public var image: Picture.Image {
         Picture.Image(self, placement: Particle.placement(of: frame, scale: scale))
     }
+
+    public var element: Picture.Element {
+        .fill(Particle.path(of: frame), .image(image))
+    }
 }
 
 extension Particle.Cards: Picture.Image.Drawing {

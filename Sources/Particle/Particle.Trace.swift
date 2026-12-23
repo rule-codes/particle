@@ -82,6 +82,20 @@ extension Particle.Trace {
         let spot = spot(at: around(distance))
         return pieces[spot.piece].point(at: spot.share)
     }
+
+    public func unbroken(from start: Double, to end: Double) -> Bool {
+        var at = spot(at: around(start)).piece
+        let last = spot(at: around(end)).piece
+        let wraps = around(end) < around(start)
+        var steps = wraps ? pieces.count - at + last : last - at
+        while steps > 0 {
+            let next = (at + 1) % pieces.count
+            guard pieces[at].end == pieces[next].start else { return false }
+            at = next
+            steps -= 1
+        }
+        return true
+    }
 }
 
 extension Particle.Trace: Particle.Shape {

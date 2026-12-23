@@ -1,4 +1,5 @@
-import Picture
+import Numeric
+public import Picture
 import Vector_Angle
 
 extension Particle {
@@ -29,6 +30,27 @@ extension Particle.Confetti {
         strength: 0.9,
         color: Picture.Color(red: 1, green: 0.96, blue: 0.9)
     )
+
+    public static func burst(from origin: Point<3, Double>, _ population: Particle.Population, colours: [Picture.Color]) -> [Piece] {
+        population.particles.compactMap { particle in
+            let draws = population.draws(of: particle)
+            let angle = draws[0] < 0.82 ? Double.pi / 2 + (draws[1] - 0.5) * 2.7 : 2 * Double.pi * draws[1]
+            let speed = 750 + 2900 * draws[2] * draws[3].squareRoot()
+            let velocity = Vector<3, Double>(x: 1.2 * speed * Double.cos(angle), y: speed * Double.sin(angle) + 260, z: -3400 + 5600 * draws[4])
+            return Piece(from: origin, after: 0, velocity: velocity, colours: colours, draws: population.draws(of: particle, stream: 1))
+        }
+    }
+
+    public static func drift(over width: Double, _ height: Double, distance: Double = 1600, for span: Double, _ population: Particle.Population, colours: [Picture.Color]) -> [Piece] {
+        population.particles.compactMap { particle in
+            let draws = population.draws(of: particle)
+            let z = -1400 + 1900 * draws[0]
+            let reach = (distance - z) / distance
+            let from = Point<3, Double>(x: (draws[1] - 0.5) * (width + 200) * reach, y: height / 2 * reach + 40 + 160 * draws[2], z: z)
+            let velocity = Vector<3, Double>(x: 80 * (draws[4] - 0.5), y: -60 - 90 * draws[5], z: 0)
+            return Piece(from: from, after: span * draws[3] * draws[3], velocity: velocity, colours: colours, draws: population.draws(of: particle, stream: 1))
+        }
+    }
 
     public func cards(after seconds: Double, through view: Particle.View, clearing clearances: [Particle.Clearance] = []) -> [Particle.Card] {
         pieces.compactMap { piece in

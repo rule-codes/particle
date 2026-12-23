@@ -47,7 +47,7 @@ extension `Particle Tests`.`A mote mixes part of the way to another` {
         let mote = Particle.Mote(sight, size: 3, color: .white, strength: 0.8)
         #expect(mote == Particle.Mote(position: Tests.at(4, 5), radius: 6, color: .white, strength: 0.8, blur: 0.5))
         #expect(mote.faded(by: 0.5).strength == 0.4)
-        let dark = Particle.Dot(x: 3, y: 4, radius: 1, color: .white, strength: 0)
+        let dark = Particle.Dot.dark(at: Tests.at(3, 4))
         #expect(dark.mote.position == Tests.at(3, 4) && dark.mote.strength == 0)
     }
 

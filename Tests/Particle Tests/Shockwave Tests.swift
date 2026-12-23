@@ -39,8 +39,8 @@ import Timeline
     static let spreads = stride(from: 0.01, to: 1 / 1.18, by: 0.01).map { $0 }
 
     @Test func `a shockwave not yet thrown or gone by draws nothing`() {
-        #expect(Picture(Self.shockwave, at: .init(spread: -1)) == .empty)
-        #expect(Picture(Self.shockwave, at: .init(spread: 1)) == .empty)
+        #expect(Picture(Self.shockwave, at: .hidden) == .empty)
+        #expect(Picture(Self.shockwave, at: .resting) == .empty)
         #expect(Picture(Self.shockwave, at: .init(spread: 1.5)) == .empty)
         #expect(Picture(Self.shockwave, at: .init(spread: 0.4)) != .empty)
     }
@@ -72,7 +72,7 @@ import Timeline
             return
         }
         #expect(shape.fill != nil && shape.stroke == nil)
-        #expect(Picture(Self.single(), at: .init(spread: -1)) == .empty)
+        #expect(Picture(Self.single(), at: .hidden) == .empty)
     }
 
     @Test func `the wave lights a thing at a distance by the law its rings are drawn with`() {
@@ -84,7 +84,7 @@ import Timeline
         #expect(Swift.abs(wave.light(at: 320 + ring.pen / 2, moment: moment) - 0.25) < 1e-12)
         #expect(wave.light(at: 320 - ring.pen, moment: moment) == 0)
         #expect(wave.light(at: 0, moment: moment) == 0)
-        #expect(wave.light(at: 320, moment: .init(spread: 1)) == 0)
+        #expect(wave.light(at: 320, moment: .resting) == 0)
         let trailed = Self.shockwave.rings(at: moment)
         #expect(Self.shockwave.light(at: trailed[1].radius, moment: moment) >= trailed[1].light)
     }

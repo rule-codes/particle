@@ -64,6 +64,7 @@ extension `Particle Tests`.`A particle's place follows from the seed, the partic
         #expect(abs(there.y - (2 + y.position(at: 1))) < 1e-12)
         #expect(abs(there.x - (1 + x.position(at: 1))) < 1e-12)
         #expect(flight.launch == 0.5 && flight.flown(after: 0.2) == 0 && flight.flown(after: 1.5) == 1)
+        #expect(!flight.launched(by: Tests.seconds(499)) && flight.launched(by: Tests.seconds(500)))
         #expect(flight.place(at: Tests.seconds(1500)) == flight.place(after: 1.5))
         #expect(throws: Ballistics.Trajectory<Double>.Error.drag) {
             try Particle.Flight(from: origin, velocity: Vector(x: 0, y: 0, z: 0), acceleration: Vector(x: 0, y: 0, z: 0), drag: -1)
