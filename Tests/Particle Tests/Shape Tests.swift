@@ -75,7 +75,7 @@ extension `Particle Tests`.`Homes lie on their shapes` {
 
     @Test
     func `A line through a text runs through its filled letters in order`() throws {
-        let font = ISO.`1449622`.FontFile(
+        let font = ISO.`14496-22`.FontFile(
             sketches: [.init(advance: 500, contours: []), .init(advance: 500, contours: [[(0, 0), (400, 0), (400, 700), (0, 700)]])],
             mapping: [0x41: 1]
         )
@@ -91,7 +91,7 @@ extension `Particle Tests`.`Homes lie on their shapes` {
 
     @Test
     func `A text's homes lie inside its letters`() throws {
-        let font = ISO.`1449622`.FontFile(
+        let font = ISO.`14496-22`.FontFile(
             sketches: [
                 .init(advance: 500, contours: [[(0, 0), (400, 0), (400, 700), (0, 700)]]),
                 .init(advance: 600, contours: [[(0, 0), (500, 0), (250, 700)]]),
