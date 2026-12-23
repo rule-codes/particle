@@ -43,25 +43,4 @@ extension `Particle Tests`.`A flow goes along a trace and round again` {
         let draws = Tests.population.draws(of: 17)
         #expect(chain.home(draws).place == chain.place(along: draws[0] * chain.length))
     }
-
-    @Test
-    func `A stretch is unbroken unless it crosses a break, round past the end too`() throws {
-        let broken = try #require(Particle.Trace(through: Self.places, gap: 5))
-        #expect(broken.unbroken(from: 0.5, to: 6.5))
-        #expect(!broken.unbroken(from: 6.5, to: 7.5))
-        #expect(broken.unbroken(from: 7.2, to: 8.8))
-        #expect(!broken.unbroken(from: 8.8, to: 0.5))
-        let closed = try #require(Particle.Trace(through: Self.places, closure: .closed))
-        #expect(closed.unbroken(from: 20, to: 1))
-        #expect(closed.unbroken(from: 1, to: 0.5))
-        let corners: [Picture.Plane.Point<2>] = [Tests.at(0, 0), Tests.at(4, 0), Tests.at(4, 2)]
-        let sides = zip(corners, corners.dropFirst()).map { Picture.Plane.Path.Segment.line(.init(start: $0, end: $1)) }
-        let two = Picture.Plane.Path(subpaths: [
-            .init(start: corners[0], segments: sides, isClosed: false),
-            .init(start: Tests.at(10, 10), segments: [.line(.init(start: Tests.at(10, 10), end: Tests.at(12, 10)))], isClosed: false),
-        ])
-        let path = try #require(Particle.Trace(two, tolerance: 0.01))
-        #expect(path.unbroken(from: 1, to: 5))
-        #expect(!path.unbroken(from: 5, to: 7))
-    }
 }

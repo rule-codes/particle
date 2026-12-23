@@ -14,6 +14,10 @@ extension `Particle Tests`.`Light adds every mote's whole light` {
     static let frame = Tests.rectangle(0, 0, 120, 80)
     static let color = Picture.Color(red: 1, green: 0.6, blue: 0.3)
 
+    static func element(_ light: Particle.Light) -> Picture.Element {
+        .layer(Picture.Layer([.fill(Picture.Plane.Path(frame), .image(light.image))], operator: .lighter))
+    }
+
     static func close(_ a: SIMD4<Float>, _ b: SIMD4<Float>, within tolerance: Float = 1e-4) -> Bool {
         let scale = Swift.max(abs(b.x), abs(b.y), abs(b.z), abs(b.w), 1e-6)
         return abs(a.x - b.x) <= tolerance * scale && abs(a.y - b.y) <= tolerance * scale
@@ -141,7 +145,7 @@ extension `Particle Tests`.`Light adds every mote's whole light` {
             end.position = Tests.at(at[0] + 10 * (draws[3] - 0.5), at[1] + 10 * (draws[4] - 0.5))
             light.add(trail: [start, end])
         }
-        let picture: Picture = [light.element]
+        let picture: Picture = [Self.element(light)]
         let rasters = try (0..<2).map { _ in
             var raster = Raster<Picture.Pixel>(width: 120, height: 80, repeating: Picture.Pixel(color: .init(red: 0.01, green: 0.02, blue: 0.03), alpha: 1))
             try Picture.Renderer.cpu.render(picture, into: &raster)
@@ -158,7 +162,7 @@ extension `Particle Tests`.`Light adds every mote's whole light` {
         light.add(Particle.Mote(position: Tests.at(60.5, 40.5), radius: 5, color: Self.color))
         let backdrop = Picture.Pixel(color: .init(red: 0.1, green: 0.1, blue: 0.1), alpha: 1)
         var raster = Raster<Picture.Pixel>(width: 120, height: 80, repeating: backdrop)
-        try Picture.Renderer.cpu.render([light.element], into: &raster)
+        try Picture.Renderer.cpu.render([Self.element(light)], into: &raster)
         let own = light.raster[x: 60, y: 40]
         let drawn = raster[x: 60, y: 40]
         #expect(abs(drawn.color.red - (0.1 + own.color.red)) < 1e-5)

@@ -9,9 +9,3 @@ extension Particle.Shockwave {
         }
     }
 }
-
-extension Particle.Shockwave.Moment {
-    public static let hidden = Self(spread: -1)
-
-    public static let resting = Self(spread: 1)
-}

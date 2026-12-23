@@ -14,12 +14,12 @@ import Testing
     }
 
     @Test func `a glint sets out before its shape and ends past it, and draws nothing then`() throws {
-        #expect(Picture(Self.glint(), at: .hidden) == .empty)
-        #expect(Picture(Self.glint(), at: .resting) == .empty)
+        #expect(Picture(Self.glint(), at: .init(swept: 0)) == .empty)
+        #expect(Picture(Self.glint(), at: .init(swept: 1)) == .empty)
         #expect(Picture(Self.glint(), at: .init(swept: 0.5, light: 0)) == .empty)
         #expect(Picture(Self.glint(), at: .init(swept: 0.5)) != .empty)
-        #expect(Self.glint().middle(at: .hidden).map { Swift.abs($0 - (100 - 80)) < 1e-9 } == true, "\(String(describing: Self.glint().middle(at: .hidden)))")
-        #expect(Self.glint().middle(at: .resting).map { Swift.abs($0 - (500 + 80)) < 1e-9 } == true, "\(String(describing: Self.glint().middle(at: .resting)))")
+        #expect(Self.glint().middle(at: .init(swept: 0)).map { Swift.abs($0 - (100 - 80)) < 1e-9 } == true, "\(String(describing: Self.glint().middle(at: .init(swept: 0))))")
+        #expect(Self.glint().middle(at: .init(swept: 1)).map { Swift.abs($0 - (500 + 80)) < 1e-9 } == true, "\(String(describing: Self.glint().middle(at: .init(swept: 1))))")
         let band = try #require(Self.glint().band(at: .init(swept: 0.5)))
         #expect(Swift.abs((band.start[0] + band.end[0]) / 2 - 300) < 1e-9)
     }
@@ -52,8 +52,8 @@ import Testing
     )
 
     @Test func `a twinkle shines from nothing to whole halfway and back to nothing`() {
-        #expect(Picture(Self.twinkle, at: .hidden) == .empty)
-        #expect(Picture(Self.twinkle, at: .resting) == .empty)
+        #expect(Picture(Self.twinkle, at: .init(shone: 0)) == .empty)
+        #expect(Picture(Self.twinkle, at: .init(shone: 1)) == .empty)
         #expect(Particle.Twinkle.Moment(shone: 0.5).shine == 1)
         #expect(Particle.Twinkle.Moment(shone: 0.25).shine < Particle.Twinkle.Moment(shone: 0.5).shine)
         guard case .layer(let layer) = Picture(Self.twinkle, at: .init(shone: 0.5)).elements.first else {

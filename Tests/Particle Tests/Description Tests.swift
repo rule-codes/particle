@@ -81,6 +81,14 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
         return hash
     }
 
+    static func element(_ light: Particle.Light) -> Picture.Element {
+        .layer(Picture.Layer([.fill(area, .image(light.image))], operator: .lighter))
+    }
+
+    static func element(_ cards: Particle.Cards) -> Picture.Element {
+        .fill(area, .image(cards.image))
+    }
+
     static func drawn(_ picture: Picture) throws -> Raster<Picture.Pixel> {
         var raster = Raster<Picture.Pixel>(width: 120, height: 80, repeating: Picture.Color(red: 0.05, green: 0.05, blue: 0.1).pixel)
         try Picture.Renderer.cpu.render(picture, into: &raster)
@@ -98,29 +106,29 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
         let cards = Self.cards
         let drawn: [String: UInt64] = [
             "light": Self.digest(light.raster),
-            "light drawn": Self.digest(try Self.drawn([light.element])),
+            "light drawn": Self.digest(try Self.drawn([Self.element(light)])),
             "cards": Self.digest(cards.raster),
-            "cards drawn": Self.digest(try Self.drawn([cards.element])),
-            "bloomed": Self.digest(try Self.drawn(Picture([cards.element, light.element]).bloom(in: Self.frame, deviation: 4))),
+            "cards drawn": Self.digest(try Self.drawn([Self.element(cards)])),
+            "bloomed": Self.digest(try Self.drawn(Picture([Self.element(cards), Self.element(light)]).bloom(in: Self.frame, deviation: 4))),
         ]
         #expect(drawn == Self.recorded, "\(drawn.sorted { $0.key < $1.key })")
     }
 
     @Test
-    func `An element of light or cards names them and holds no pixels, and equal ones are equal and hash alike`() {
+    func `An image of light or cards names them and holds no pixels, and equal ones are equal and hash alike`() {
         let (light, other) = (Self.light, Self.light)
         var moved = Self.light
         moved.add(Self.mote(99))
         #expect(light == other && light.hashValue == other.hashValue && light != moved)
-        #expect(light.element == other.element && light.element.hashValue == other.element.hashValue)
-        #expect(light.element != moved.element)
+        #expect(light.image == other.image && light.image.hashValue == other.image.hashValue)
+        #expect(light.image != moved.image)
         guard case .drawing(let named) = light.image.content else {
             Issue.record("a light's image holds pixels")
             return
         }
         #expect(named.drawing(as: Particle.Light.self) == light)
         let (cards, again) = (Self.cards, Self.cards)
-        #expect(cards.element == again.element && cards.element.hashValue == again.element.hashValue)
+        #expect(cards.image == again.image && cards.image.hashValue == again.image.hashValue)
         guard case .drawing(let laid) = cards.image.content else {
             Issue.record("cards' image holds pixels")
             return
@@ -129,14 +137,14 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
     }
 
     @Test
-    func `A renderer draws a light's element as the image of its raster, bit for bit`() throws {
+    func `A renderer draws a light's image as the image of its raster, bit for bit`() throws {
         let light = Self.light
         let held = Picture.Image(light.raster, placement: Picture.Transform(rows: [[1 / 1.5, 0, 0], [0, 1 / 1.5, 0]]))
         let element = Picture.Element.layer(Picture.Layer([.fill(Self.area, .image(held))], operator: .lighter))
-        #expect(try Self.drawn([light.element]) == Self.drawn([element]))
+        #expect(try Self.drawn([Self.element(light)]) == Self.drawn([element]))
         let cards = Self.cards
         let laid = Picture.Element.fill(Self.area, .image(Picture.Image(cards.raster)))
-        #expect(try Self.drawn([cards.element]) == Self.drawn([laid]))
+        #expect(try Self.drawn([Self.element(cards)]) == Self.drawn([laid]))
     }
 
     final class Count: Sendable {
@@ -186,9 +194,9 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
         var trailed = Self.light
         trailed.add(trail: [Self.mote(1), Self.mote(2)], persistence: 0.25)
         let lights = [Self.light, moved, trailed, Particle.Light(frame: Self.frame), Particle.Light(frame: Self.frame, scale: 2)]
-        let bytes = try lights.map { try Picture([$0.element]).bytes() }
+        let bytes = try lights.map { try Picture([Self.element($0)]).bytes() }
         #expect(Set(bytes).count == lights.count)
-        #expect(try Picture([Self.light.element]).bytes() == bytes[0])
+        #expect(try Picture([Self.element(Self.light)]).bytes() == bytes[0])
     }
 
     @Test func `a light and cards are written in the picture's form and read back as they were`() throws {
@@ -199,7 +207,7 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
         for index in (0..<100) {
             cards.add(.init(center: Self.at(Double(index), 20), across: Vector([3, 1]), along: Vector([-1, 4]), cut: .ellipse, color: .white, glint: 0.5, blur: 1))
         }
-        let picture: Picture = [light.element, .fill(Self.area, .image(cards.image))]
+        let picture: Picture = [Self.element(light), .fill(Self.area, .image(cards.image))]
         let bytes = try picture.bytes()
         let read = try Picture(bytes: bytes, drawings: Particle.Light.self, Particle.Cards.self)
         #expect(read == picture)

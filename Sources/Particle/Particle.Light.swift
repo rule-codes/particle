@@ -98,10 +98,6 @@ extension Particle.Light {
         Picture.Image(self, placement: Particle.placement(of: frame, scale: scale))
     }
 
-    public var element: Picture.Element {
-        .layer(Picture.Layer([.fill(Particle.path(of: frame), .image(image))], operator: .lighter))
-    }
-
     public var sum: SIMD4<Float> {
         sums.reduce(.zero, +)
     }

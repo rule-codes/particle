@@ -11,9 +11,3 @@ extension Particle.Glint {
         }
     }
 }
-
-extension Particle.Glint.Moment {
-    public static let hidden = Self(swept: 0)
-
-    public static let resting = Self(swept: 1)
-}

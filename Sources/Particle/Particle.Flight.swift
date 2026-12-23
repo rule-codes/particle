@@ -70,8 +70,4 @@ extension Particle.Flight {
     public func flown(after time: Double) -> Double {
         Swift.max(time - launch, 0)
     }
-
-    public func launched(by instant: Rational) -> Bool {
-        instant.seconds >= launch
-    }
 }

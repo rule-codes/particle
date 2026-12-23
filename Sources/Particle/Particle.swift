@@ -27,13 +27,4 @@ extension Particle {
     static func placement(of frame: Picture.Plane.Rectangle, scale: Double) -> Picture.Transform {
         Picture.Transform(rows: [[1 / scale, 0, frame.llx.underlying], [0, 1 / scale, frame.lly.underlying]])
     }
-
-    static func path(of frame: Picture.Plane.Rectangle) -> Picture.Plane.Path {
-        let (left, top, right, bottom) = (frame.llx.underlying, frame.lly.underlying, frame.urx.underlying, frame.ury.underlying)
-        let corners: [Picture.Plane.Point<2>] = [.init([left, top]), .init([right, top]), .init([right, bottom]), .init([left, bottom])]
-        let sides = zip(corners, corners.dropFirst() + corners.prefix(1)).map { start, end in
-            Picture.Plane.Path.Segment.line(.init(start: start, end: end))
-        }
-        return Picture.Plane.Path(subpaths: [.init(start: corners[0], segments: sides, isClosed: true)])
-    }
 }
