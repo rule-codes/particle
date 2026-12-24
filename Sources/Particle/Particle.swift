@@ -30,10 +30,16 @@ extension Particle {
 
     static func path(of frame: Picture.Plane.Rectangle) -> Picture.Plane.Path {
         let (left, top, right, bottom) = (frame.llx.underlying, frame.lly.underlying, frame.urx.underlying, frame.ury.underlying)
-        let corners: [Picture.Plane.Point<2>] = [.init([left, top]), .init([right, top]), .init([right, bottom]), .init([left, bottom])]
-        let sides = zip(corners, corners.dropFirst() + corners.prefix(1)).map { start, end in
-            Picture.Plane.Path.Segment.line(.init(start: start, end: end))
-        }
-        return Picture.Plane.Path(subpaths: [.init(start: corners[0], segments: sides, isClosed: true)])
+        let first: Picture.Plane.Point<2> = .init([left, top])
+        let second: Picture.Plane.Point<2> = .init([right, top])
+        let third: Picture.Plane.Point<2> = .init([right, bottom])
+        let fourth: Picture.Plane.Point<2> = .init([left, bottom])
+        let sides: [Picture.Plane.Path.Segment] = [
+            .line(.init(start: first, end: second)),
+            .line(.init(start: second, end: third)),
+            .line(.init(start: third, end: fourth)),
+            .line(.init(start: fourth, end: first)),
+        ]
+        return Picture.Plane.Path(subpaths: [.init(start: first, segments: sides, isClosed: true)])
     }
 }

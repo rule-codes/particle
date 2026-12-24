@@ -75,7 +75,7 @@ extension Particle.Drift {
     }
 
     public func motes(after seconds: Double) -> [Particle.Mote] {
-        grains.map { mote(of: $0, after: seconds) }
+        population.particles.map { mote(of: population.draws(of: $0), after: seconds) }
     }
 
     public func motes(at instant: Rational) -> [Particle.Mote] {

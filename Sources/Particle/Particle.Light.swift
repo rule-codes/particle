@@ -38,10 +38,12 @@ extension Particle.Light {
         return amount.isFinite && light.x.isFinite && light.y.isFinite && light.z.isFinite && light.w.isFinite ? light : .zero
     }
 
+    @usableFromInline
     func pixel(of position: Picture.Plane.Point<2>) -> (x: Double, y: Double) {
         ((position[0] - frame.llx.underlying) * scale, (position[1] - frame.lly.underlying) * scale)
     }
 
+    @inlinable
     public func gain(of trail: some Swift.Collection<Particle.Mote>, persistence: Double) -> Double {
         guard persistence != 0, persistence.isFinite, let first = trail.first else { return 1 }
         var length = 0.0
@@ -84,9 +86,8 @@ extension Particle.Light {
 
 extension Particle.Light {
     public var raster: Raster<Picture.Pixel> {
-        let pixels = sums.map { sum in
-            Picture.Pixel(color: .init(red: sum.x, green: sum.y, blue: sum.z), alpha: Swift.min(sum.w, 1))
-        }
+        var pixels = sums
+        for index in pixels.indices { pixels[index].alpha = Swift.min(pixels[index].alpha, 1) }
         do throws(Raster<Picture.Pixel>.Error) {
             return try Raster(width: width, height: height, pixels: pixels)
         } catch {
@@ -103,7 +104,7 @@ extension Particle.Light {
     }
 
     public var sum: SIMD4<Float> {
-        sums.reduce(.zero, +)
+        sums.reduce(.zero) { $0 + $1.lanes }
     }
 }
 

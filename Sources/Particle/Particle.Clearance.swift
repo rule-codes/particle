@@ -30,7 +30,10 @@ extension Particle.Clearance {
         return floor + (1 - floor) * Easing<Double>.smoothstep(from: 0, to: feather, at: gap)
     }
 
+    @inlinable
     public static func opacity(at point: Picture.Plane.Point<2>, extent: Double = 0, among clearances: some Swift.Sequence<Self>) -> Double {
-        clearances.reduce(1) { Swift.min($0, $1.opacity(at: point, extent: extent)) }
+        var opacity = 1.0
+        for clearance in clearances { opacity = Swift.min(opacity, clearance.opacity(at: point, extent: extent)) }
+        return opacity
     }
 }

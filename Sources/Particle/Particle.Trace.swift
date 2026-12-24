@@ -7,16 +7,20 @@ extension Particle {
         public let running: [Double]
 
         init?(pieces: some Swift.Sequence<Piece>) {
-            var kept: [Piece] = []
-            var running: [Double] = []
-            kept.reserveCapacity(pieces.underestimatedCount)
-            running.reserveCapacity(pieces.underestimatedCount)
-            var total = 0.0
-            for piece in pieces {
+            self.init(owning: Array(pieces))
+        }
+
+        private init?(owning pieces: consuming [Piece]) {
+            var kept = pieces
+            kept.removeAll { piece in
                 let length = piece.length
-                guard length > 0, length.isFinite else { continue }
-                total += length
-                kept.append(piece)
+                return !(length > 0 && length.isFinite)
+            }
+            var running: [Double] = []
+            running.reserveCapacity(kept.count)
+            var total = 0.0
+            for piece in kept {
+                total += piece.length
                 running.append(total)
             }
             guard total > 0, total.isFinite else { return nil }
@@ -34,20 +38,32 @@ extension Particle.Trace {
         } catch {
             return nil
         }
-        let lines = flat.subpaths.flatMap { subpath in
-            var ends: [(Picture.Plane.Point<2>, Picture.Plane.Point<2>)] = []
-            ends.reserveCapacity(subpath.segments.count + 1)
+        var pieces: [Piece] = []
+        pieces.reserveCapacity(flat.subpaths.reduce(0) { $0 + $1.segments.count + 1 })
+        for subpath in flat.subpaths {
             var at = subpath.start
             for segment in subpath.segments {
                 guard let end = segment.end else { continue }
-                ends.append((at, end))
+                pieces.append(Piece(start: Point(x: at[0], y: at[1], z: 0), end: Point(x: end[0], y: end[1], z: 0)))
                 at = end
             }
-            if subpath.isClosed { ends.append((at, subpath.start)) }
-            return ends
+            if subpath.isClosed {
+                pieces.append(Piece(start: Point(x: at[0], y: at[1], z: 0), end: Point(x: subpath.start[0], y: subpath.start[1], z: 0)))
+            }
         }
-        let middle = Particle.middle(of: lines.flatMap { [$0.0, $0.1] })
-        self.init(pieces: lines.lazy.map { Piece(start: Particle.place(of: $0.0, around: middle), end: Particle.place(of: $0.1, around: middle)) })
+        let ends = (0..<2 * pieces.count).lazy.map { index in
+            let point = index.isMultiple(of: 2) ? pieces[index / 2].start : pieces[index / 2].end
+            return Picture.Plane.Point<2>([point.x, point.y])
+        }
+        let middle = Particle.middle(of: ends)
+        for index in pieces.indices {
+            let piece = pieces[index]
+            pieces[index] = Piece(
+                start: Particle.place(of: Picture.Plane.Point<2>([piece.start.x, piece.start.y]), around: middle),
+                end: Particle.place(of: Picture.Plane.Point<2>([piece.end.x, piece.end.y]), around: middle)
+            )
+        }
+        self.init(owning: pieces)
     }
 
     public init?(through places: [Point<3, Double>], closure: Picture.Plane.Polyline.Closure = .open, gap: Double = .infinity) {

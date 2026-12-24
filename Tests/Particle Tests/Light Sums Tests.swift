@@ -136,7 +136,7 @@ extension `Particle Tests`.`A swept disc spreads the same bits as the plain spre
     func `Lines across, along, outside and at the edges of the raster, one after another`() {
         let light = Particle.Light(frame: Tests.rectangle(0, 0, 120, 80))
         var sums = Particle.Light.Sums(light)
-        var plain = sums.values
+        var plain = sums.values.map(\.lanes)
         let pieces: [(start: (x: Double, y: Double), end: (x: Double, y: Double), radius: Double)] = [
             ((10.3, 12.7), (54.9, 31.2), 1.25),
             ((60, 40.5), (90, 40.5), 3.5),
@@ -164,7 +164,7 @@ extension `Particle Tests`.`A swept disc spreads the same bits as the plain spre
         }
         #expect(sums.values.count == plain.count)
         var differ = 0
-        for (fast, reference) in zip(sums.values, plain) {
+        for (fast, reference) in zip(sums.values.map(\.lanes), plain) {
             for lane in fast.indices where fast[lane].bitPattern != reference[lane].bitPattern { differ += 1 }
         }
         #expect(differ == 0)

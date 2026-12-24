@@ -30,25 +30,21 @@ extension Particle.Cards {
 
     public var raster: Raster<Picture.Pixel> {
         let (width, height) = size
-        var pixels = [SIMD4<Float>](repeating: .zero, count: width * height)
+        var pixels = [Picture.Pixel](repeating: .transparent, count: width * height)
         let order = cards.indices.sorted { cards[$0].distance > cards[$1].distance || (cards[$0].distance == cards[$1].distance && $0 < $1) }
         for index in order {
             draw(cards[index], into: &pixels, width: width, height: height)
         }
         let raster: Raster<Picture.Pixel>
         do throws(Raster<Picture.Pixel>.Error) {
-            raster = try Raster(
-                width: Cardinal(UInt(width)),
-                height: Cardinal(UInt(height)),
-                pixels: pixels.map { Picture.Pixel(color: .init(red: $0.x, green: $0.y, blue: $0.z), alpha: $0.w) }
-            )
+            raster = try Raster(width: Cardinal(UInt(width)), height: Cardinal(UInt(height)), pixels: pixels)
         } catch {
             preconditionFailure("the cards hold a pixel for every place of their raster")
         }
         return raster
     }
 
-    func draw(_ card: Particle.Card, into pixels: inout [SIMD4<Float>], width: Int, height: Int) {
+    func draw(_ card: Particle.Card, into pixels: inout [Picture.Pixel], width: Int, height: Int) {
         let center = ((card.center[0] - frame.llx.underlying) * scale, (card.center[1] - frame.lly.underlying) * scale)
         let across = (card.across.x * scale, card.across.y * scale)
         let along = (card.along.x * scale, card.along.y * scale)
@@ -94,7 +90,7 @@ extension Particle.Cards {
                 if covered > 0 {
                     let index = row * width + column
                     let top = source * Float(covered)
-                    pixels[index] = top + pixels[index] * (1 - top.w)
+                    pixels[index].lanes = top + pixels[index].lanes * (1 - top.w)
                 }
                 column += 1
             }

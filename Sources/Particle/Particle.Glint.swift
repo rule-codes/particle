@@ -22,11 +22,10 @@ extension Particle.Glint {
     public func middle(at moment: Moment) -> Double? {
         guard let box = shape.boundingBox else { return nil }
         let way = direction
-        let along = [
-            (box.llx.underlying, box.lly.underlying), (box.urx.underlying, box.lly.underlying),
-            (box.llx.underlying, box.ury.underlying), (box.urx.underlying, box.ury.underlying),
-        ].map { $0.0 * way.x + $0.1 * way.y }
-        guard let low = along.min(), let high = along.max() else { return nil }
+        let (left, right) = (box.llx.underlying * way.x, box.urx.underlying * way.x)
+        let (top, bottom) = (box.lly.underlying * way.y, box.ury.underlying * way.y)
+        let low = Swift.min(left, right) + Swift.min(top, bottom)
+        let high = Swift.max(left, right) + Swift.max(top, bottom)
         let half = style.width / 2
         return low - half + (high - low + style.width) * moment.swept
     }

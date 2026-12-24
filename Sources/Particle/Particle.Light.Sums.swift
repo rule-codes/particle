@@ -4,12 +4,12 @@ import Picture
 extension Particle.Light {
     struct Sums {
         let light: Particle.Light
-        var values: [SIMD4<Float>]
+        var values: [Picture.Pixel]
         var scratch: [Double]
 
         init(_ light: Particle.Light) {
             self.light = light
-            self.values = Array(repeating: .zero, count: Int(clamping: light.width) * Int(clamping: light.height))
+            self.values = Array(repeating: Picture.Pixel(.zero), count: Int(clamping: light.width) * Int(clamping: light.height))
             self.scratch = []
         }
     }
@@ -27,13 +27,13 @@ extension Particle.Light.Sums {
 }
 
 extension Particle.Light {
-    var sums: [SIMD4<Float>] {
+    var sums: [Picture.Pixel] {
         var sums = Sums(self)
         for addition in additions {
             switch addition {
             case .mote(let mote): sums.add(mote)
             case .trail(let motes, let persistence): sums.add(trail: motes, persistence: persistence)
-            case .light(let other): sums.values = zip(sums.values, other.sums).map { $0 + $1 }
+            case .light(let other): sums.add(other.sums)
             }
         }
         return sums.values
@@ -41,6 +41,10 @@ extension Particle.Light {
 }
 
 extension Particle.Light.Sums {
+    mutating func add(_ other: [Picture.Pixel]) {
+        for index in values.indices { values[index].lanes += other[index].lanes }
+    }
+
     mutating func add(_ mote: Particle.Mote) {
         let total = total(of: mote)
         guard total != .zero else { return }
@@ -184,7 +188,7 @@ extension Particle.Light.Sums {
                         let last = Swift.min(span.high, width - 1)
                         while column <= last {
                             let part = unsafe weights[index + column - span.low]
-                            if part > 0 { unsafe pixels[base + column] += total * Float(part * share) }
+                            if part > 0 { unsafe pixels[base + column].lanes += total * Float(part * share) }
                             column += 1
                         }
                     }

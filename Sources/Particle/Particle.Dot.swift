@@ -40,8 +40,10 @@ extension Particle.Light {
         guard let last = dots.last, dots.contains(where: { $0.mote.strength > faintest }) else { return }
         if dots.contains(where: \.sharp) {
             add(last.mote)
+        } else if dots.allSatisfy({ $0.mote == last.mote }) {
+            add(last.mote)
         } else {
-            add(trail: dots.map(\.mote), persistence: persistence)
+            additions.append(.trail(dots.map(\.mote), persistence: persistence))
         }
     }
 }
