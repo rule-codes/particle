@@ -36,14 +36,14 @@
         func `Cards raster through a renderer by hand`() {
             let cards = Particle.Cards(frame: .unit)
             let renderer = Picture.Renderer.absent
-            Self.record("Particle.Cards.raster(through:)", expected: 1) { Benchmark.consume(try? cards.raster(through: renderer)) }
+            Self.record("Particle.Cards.raster(through:)", expected: 1) { do { Benchmark.consume(try cards.raster(through: renderer)) } catch {} }
         }
 
         @Test
         func `Cards writing by hand`() {
             let cards = Particle.Cards(frame: .unit)
             var writer = Picture.Coder.Writer()
-            Self.record("Particle.Cards.write(into:)", expected: 1) { Benchmark.consume(try? cards.write(into: &writer)) }
+            Self.record("Particle.Cards.write(into:)", expected: 1) { do { Benchmark.consume(try cards.write(into: &writer)) } catch {} }
         }
 
         @Test
@@ -67,7 +67,7 @@
         func `Light adding light by hand`() {
             var light = Particle.Light(frame: .unit)
             let other = light
-            Self.record("Particle.Light.add(_: Particle.Light)", expected: 1) { Benchmark.consume(try? light.add(other)) }
+            Self.record("Particle.Light.add(_: Particle.Light)", expected: 1) { do { Benchmark.consume(try light.add(other)) } catch {} }
         }
 
         @Test
@@ -113,7 +113,7 @@
         func `Light raster through a renderer by hand`() {
             let light = Particle.Light(frame: .unit)
             let renderer = Picture.Renderer.absent
-            Self.record("Particle.Light.raster(through:)", expected: 1) { Benchmark.consume(try? light.raster(through: renderer)) }
+            Self.record("Particle.Light.raster(through:)", expected: 1) { do { Benchmark.consume(try light.raster(through: renderer)) } catch {} }
         }
 
         @Test
@@ -126,7 +126,7 @@
         func `Light writing by hand`() {
             let light = Particle.Light(frame: .unit)
             var writer = Picture.Coder.Writer()
-            Self.record("Particle.Light.write(into:)", expected: 1) { Benchmark.consume(try? light.write(into: &writer)) }
+            Self.record("Particle.Light.write(into:)", expected: 1) { do { Benchmark.consume(try light.write(into: &writer)) } catch {} }
         }
 
         @Test
