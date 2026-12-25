@@ -121,6 +121,18 @@ extension `Particle Tests`.`Light adds every mote's whole light` {
     }
 
     @Test
+    func `Dots that are not sharp and have moved leave the streak of their motes`() {
+        let start = Particle.Mote(position: Tests.at(20, 40), radius: 1.2, color: Self.color)
+        var end = start
+        end.position = Tests.at(90, 40)
+        var dotted = Particle.Light(frame: Self.frame)
+        dotted.add([Particle.Dot(mote: start), Particle.Dot(mote: end)], persistence: 0.25)
+        var streak = Particle.Light(frame: Self.frame)
+        streak.add(trail: [start, end], persistence: 0.25)
+        #expect(dotted.raster == streak.raster)
+    }
+
+    @Test
     func `A still particle draws as a point`() {
         let mote = Particle.Mote(position: Tests.at(33.4, 21.9), radius: 1.1, color: Self.color, strength: 0.7, blur: 0.4)
         var point = Particle.Light(frame: Self.frame)
