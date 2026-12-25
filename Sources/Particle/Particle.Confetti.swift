@@ -1,25 +1,19 @@
 import Numeric
 public import Picture
+import Product_Macro
 import Vector_Angle
 
 extension Particle {
+    @Memberwise
     public struct Confetti: Sendable {
         public var pieces: [Piece]
 
-        public var distance: Double
-        public var aperture: Double
+        public var distance: Double = 1600
+        public var aperture: Double = 14
 
-        public var shade: Double
+        public var shade: Double = 0.62
 
-        public var sheen: Particle.Sheen
-
-        public init(pieces: [Piece], distance: Double = 1600, aperture: Double = 14, shade: Double = 0.62, sheen: Particle.Sheen = Self.light) {
-            self.pieces = pieces
-            self.distance = distance
-            self.aperture = aperture
-            self.shade = shade
-            self.sheen = sheen
-        }
+        public var sheen: Particle.Sheen = Self.light
     }
 }
 

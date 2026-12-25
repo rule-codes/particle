@@ -1,6 +1,8 @@
 public import Picture
+import Product_Macro
 
 extension Particle {
+    @Memberwise
     public struct Mote: Sendable, Hashable {
         public var position: Picture.Plane.Point<2>
 
@@ -8,17 +10,9 @@ extension Particle {
 
         public var color: Picture.Color
 
-        public var strength: Double
+        public var strength: Double = 1
 
-        public var blur: Double
-
-        public init(position: Picture.Plane.Point<2>, radius: Double, color: Picture.Color, strength: Double = 1, blur: Double = 0) {
-            self.position = position
-            self.radius = radius
-            self.color = color
-            self.strength = strength
-            self.blur = blur
-        }
+        public var blur: Double = 0
     }
 }
 

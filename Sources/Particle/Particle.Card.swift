@@ -1,7 +1,9 @@
 public import Picture
+import Product_Macro
 public import Vector
 
 extension Particle {
+    @Memberwise
     public struct Card: Sendable, Hashable {
         public var center: Picture.Plane.Point<2>
 
@@ -9,43 +11,19 @@ extension Particle {
 
         public var along: Vector<2, Double>
 
-        public var cut: Cut
+        public var cut: Cut = .rectangle
 
         public var color: Picture.Color
 
-        public var brightness: Double
+        public var brightness: Double = 1
 
-        public var glint: Double
+        public var glint: Double = 0
 
-        public var shine: Picture.Color
+        public var shine: Picture.Color = .white
 
-        public var blur: Double
+        public var blur: Double = 0
 
-        public var distance: Double
-
-        public init(
-            center: Picture.Plane.Point<2>,
-            across: Vector<2, Double>,
-            along: Vector<2, Double>,
-            cut: Cut = .rectangle,
-            color: Picture.Color,
-            brightness: Double = 1,
-            glint: Double = 0,
-            shine: Picture.Color = .white,
-            blur: Double = 0,
-            distance: Double = 0
-        ) {
-            self.center = center
-            self.across = across
-            self.along = along
-            self.cut = cut
-            self.color = color
-            self.brightness = brightness
-            self.glint = glint
-            self.shine = shine
-            self.blur = blur
-            self.distance = distance
-        }
+        public var distance: Double = 0
     }
 }
 

@@ -1,21 +1,15 @@
 import Numeric
 public import Picture
+import Product_Macro
 
 extension Particle.Confetti {
+    @Memberwise
     public struct Piece: Sendable {
         public var flight: Particle.Flight
         public var width: Double
         public var height: Double
         public var cut: Particle.Card.Cut
         public var colour: Picture.Color
-
-        public init(flight: Particle.Flight, width: Double, height: Double, cut: Particle.Card.Cut, colour: Picture.Color) {
-            self.flight = flight
-            self.width = width
-            self.height = height
-            self.cut = cut
-            self.colour = colour
-        }
     }
 }
 

@@ -9,6 +9,7 @@ let package = Package(
     ],
     traits: [],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/ballistics", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-14496-22", branch: "main"),
         .package(url: "https://github.com/rule-codes/matrix", branch: "main"),
@@ -30,6 +31,7 @@ let package = Package(
         .target(
             name: "Particle",
             dependencies: [
+                .product(name: "Product Macro", package: "product"),
                 .product(name: "Ballistics", package: "ballistics"),
                 .product(name: "Matrix", package: "matrix"),
                 .product(name: "Mesh", package: "mesh"),

@@ -1,8 +1,10 @@
 import Numeric
 public import Picture
+import Product_Macro
 import Vector
 
 extension Particle {
+    @Memberwise
     public struct Spiral: Sendable, Hashable {
         public var arms: Cardinal
 
@@ -10,35 +12,15 @@ extension Particle {
 
         public var reach: Double
 
-        public var concentration: Double
+        public var concentration: Double = 1
 
         public var winding: Angle.Radian.Value<Double>
 
         public var width: Double
 
-        public var stray: Double
+        public var stray: Double = 0
 
-        public var thickness: Double
-
-        public init(
-            arms: Cardinal,
-            inner: Double,
-            reach: Double,
-            concentration: Double = 1,
-            winding: Angle.Radian.Value<Double>,
-            width: Double,
-            stray: Double = 0,
-            thickness: Double = 0
-        ) {
-            self.arms = arms
-            self.inner = inner
-            self.reach = reach
-            self.concentration = concentration
-            self.winding = winding
-            self.width = width
-            self.stray = stray
-            self.thickness = thickness
-        }
+        public var thickness: Double = 0
     }
 }
 
