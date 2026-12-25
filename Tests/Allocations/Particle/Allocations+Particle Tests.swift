@@ -23,7 +23,7 @@
         @Test
         func `Cards image by hand`() {
             let cards = Particle.Cards(frame: .unit)
-            Self.record("Particle.Cards.image", expected: 4) { Benchmark.consume(cards.image) }
+            Self.record("Particle.Cards.image", expected: 1) { Benchmark.consume(cards.image) }
         }
 
         @Test
@@ -100,7 +100,7 @@
         @Test
         func `Light image by hand`() {
             let light = Particle.Light(frame: .unit)
-            Self.record("Particle.Light.image", expected: 4) { Benchmark.consume(light.image) }
+            Self.record("Particle.Light.image", expected: 1) { Benchmark.consume(light.image) }
         }
 
         @Test
