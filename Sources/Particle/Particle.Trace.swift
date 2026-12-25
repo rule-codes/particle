@@ -51,11 +51,12 @@ extension Particle.Trace {
                 pieces.append(Piece(start: Point(x: at[0], y: at[1], z: 0), end: Point(x: subpath.start[0], y: subpath.start[1], z: 0)))
             }
         }
-        let ends = (0..<2 * pieces.count).lazy.map { index in
-            let point = index.isMultiple(of: 2) ? pieces[index / 2].start : pieces[index / 2].end
-            return Picture.Plane.Point<2>([point.x, point.y])
-        }
-        let middle = Particle.middle(of: ends)
+        let middle = Particle.middle(
+            of: (0..<2 * pieces.count).lazy.map { [pieces] index in
+                let point = index.isMultiple(of: 2) ? pieces[index / 2].start : pieces[index / 2].end
+                return Picture.Plane.Point<2>([point.x, point.y])
+            }
+        )
         for index in pieces.indices {
             let piece = pieces[index]
             pieces[index] = Piece(
@@ -63,7 +64,7 @@ extension Particle.Trace {
                 end: Particle.place(of: Picture.Plane.Point<2>([piece.end.x, piece.end.y]), around: middle)
             )
         }
-        self.init(owning: pieces)
+        self.init(owning: consume pieces)
     }
 
     public init?(through places: [Point<3, Double>], closure: Picture.Plane.Polyline.Closure = .open, gap: Double = .infinity) {

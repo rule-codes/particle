@@ -132,7 +132,7 @@
         @Test
         func `Trace of a path by hand`() {
             let path = Picture.Plane.Path.circle(center: .zero, radius: 1.5)
-            Self.record("Particle.Trace.init(_:tolerance:)", expected: 9) { Benchmark.consume(Particle.Trace(path, tolerance: 1.5)) }
+            Self.record("Particle.Trace.init(_:tolerance:)", expected: 4) { Benchmark.consume(Particle.Trace(path, tolerance: 1.5)) }
         }
 
         @Test
