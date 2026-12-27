@@ -31,18 +31,18 @@ extension Particle.Formation.Walk {
     }
 
     func share(_ step: Int, _ grain: Ordinal, _ clock: Particle.Clock) -> Double {
-        passages[step].map { $0.share(of: orders[step][grain], after: clock.seconds) } ?? 1
+        passages[step].map { $0.share(of: orders[step][unchecked: grain], after: clock.seconds) } ?? 1
     }
 
     public func dot(_ grain: Ordinal, _ poses: [Particle.Formation<Grain, Setting, Failure>.Pose], _ clock: Particle.Clock) -> Particle.Dot? {
         guard !poses.isEmpty else { return nil }
-        let seen = grains[grain]
+        let seen = grains[unchecked: grain]
         var last = poses.endIndex - 1
         while last > 0, share(last, grain, clock) < 1 { last -= 1 }
         var dot = poses[last].dot(seen)
         for index in poses.indices.dropFirst(last + 1) {
             guard let passage = passages[index] else { continue }
-            let share = passage.share(of: orders[index][grain], after: clock.seconds)
+            let share = passage.share(of: orders[index][unchecked: grain], after: clock.seconds)
             guard share > 0 else { continue }
             let step = formation.steps[index]
             dot = dot.mixed(to: poses[index].dot(seen), at: share, through: passage, seen: step.solid ? poses[index].view : nil)
