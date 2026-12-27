@@ -65,3 +65,31 @@ extension `Particle Tests`.`A flow goes along a trace and round again` {
         #expect(!path.unbroken(from: 5, to: 7))
     }
 }
+
+extension `Particle Tests`.`A flow goes along a trace and round again` {
+    @Test
+    func `A closed path goes back to its start, and is laid around its middle`() throws {
+        let corners: [Picture.Plane.Point<2>] = [Tests.at(10, 20), Tests.at(14, 20), Tests.at(14, 23)]
+        let sides = zip(corners, corners.dropFirst()).map { Picture.Plane.Path.Segment.line(.init(start: $0, end: $1)) }
+        let path = Picture.Plane.Path(subpaths: [.init(start: corners[0], segments: sides, isClosed: true)])
+        let trace = try #require(Particle.Trace(path, tolerance: 0.01))
+        #expect(trace.length == 12)
+        #expect(trace.pieces.map(\.start) == [Point(x: -2, y: 1.5, z: 0), Point(x: 2, y: 1.5, z: 0), Point(x: 2, y: -1.5, z: 0)])
+        #expect(trace.pieces.last?.end == Point(x: -2, y: 1.5, z: 0))
+        #expect(Particle.Trace(path, tolerance: 0) == nil)
+        #expect(Particle.Trace(path, tolerance: .nan) == nil)
+    }
+
+    @Test
+    func `A distance that is no number or a hair before the start is the start`() throws {
+        let chain = try #require(Particle.Trace(through: Self.places))
+        for distance in [.nan, .infinity, -1e-20] as [Double] { #expect(chain.place(along: distance) == Self.places[0]) }
+    }
+
+    @Test
+    func `A step that goes nowhere is no piece`() throws {
+        let trace = try #require(Particle.Trace(through: [Self.places[0], Self.places[0], Self.places[1]]))
+        #expect(trace.pieces == [Particle.Trace.Piece(start: Self.places[0], end: Self.places[1])])
+        #expect(trace.running == [3])
+    }
+}

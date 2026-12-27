@@ -81,18 +81,18 @@ extension `Particle Tests`.`A formation walks grains from form to form` {
     }
 
     @Test
-    func `A formation of no steps sees nothing and adds no light`() {
+    func `A formation of no steps sees nothing and adds no light`() throws {
         let empty = Formation.Walk(Formation([], rate: `Particle Tests`.thirty), Array(0..<3), in: 1)
         let clock = empty.clock(Tests.seconds(500))
         #expect(empty.dot(0, empty.poses(clock), clock) == nil)
         let light = empty.light(at: Tests.seconds(500), shutter: .closed, frame: Tests.rectangle(0, 0, 50, 120), persistence: 0, faintest: 0)
-        #expect(light.sum == .zero)
+        #expect(try light.sum == .zero)
     }
 
     @Test
-    func `A walk's light holds every grain it sees`() {
+    func `A walk's light holds every grain it sees`() throws {
         let light = Self.walk.light(at: Tests.seconds(3000), shutter: .closed, frame: Tests.rectangle(-5, -5, 60, 120), persistence: 0, faintest: 0)
-        #expect(light.sum.w > 0)
+        #expect(try light.sum.w > 0)
         #expect(Self.walk.behind(Self.walk.clock(Tests.seconds(0))).elements.isEmpty)
     }
 
@@ -155,5 +155,78 @@ extension `Particle Tests`.`A grain draws its look from its style` {
     func `A large grain takes the large radius, a small one the square of its size`() {
         #expect(Self.style.radius(sort: 0.01, size: 0.5) == 1.6 + 1.5 * 0.5)
         #expect(Self.style.radius(sort: 0.5, size: 0.5) == 0.5 + 1.0 * 0.25)
+    }
+}
+
+extension `Particle Tests`.`A formation walks grains from form to form` {
+    @Test
+    func `A walk draws behind its grains what each of its casts draws there`() {
+        struct Lit: Particle.Form {
+            let radius: Double
+
+            func cast(_ grains: [Int], in setting: Double) -> Formation.Cast {
+                Formation.Cast(
+                    order: { _ in 0 },
+                    behind: { _ in [.fill(.circle(center: Tests.at(0, 0), radius: radius), .solid(.white))] },
+                    pose: { _ in Formation.Pose { _ in .dark(at: Tests.at(0, 0)) } }
+                )
+            }
+        }
+        let walk = Formation.Walk(Formation([.init(Lit(radius: 1)), .init(Lit(radius: 2))], rate: `Particle Tests`.thirty), [0], in: 1)
+        let circles = [1.0, 2].map { Picture.Element.fill(.circle(center: Tests.at(0, 0), radius: $0), .solid(.white)) }
+        #expect(walk.behind(walk.clock(Tests.seconds(0))).elements == circles)
+    }
+
+    @Test
+    func `A grain the walk does not hold has no dot, and poses past its steps change nothing`() {
+        let clock = Self.walk.clock(Tests.seconds(2000))
+        let poses = Self.walk.poses(clock)
+        for grain in [5, Ordinal(UInt.max)] as [Ordinal] { #expect(Self.walk.dot(grain, poses, clock) == nil) }
+        #expect(Self.walk.dot(4, poses, clock) != nil)
+        #expect(Self.walk.dot(2, poses + poses, clock) == Self.walk.dot(2, poses, clock))
+        #expect(Self.walk.dot(2, Array(poses.prefix(1)), clock)?.mote.position == Tests.at(20, 0))
+    }
+
+    @Test
+    func `On its way to a solid form a grain moves through space as the form's view sees it, and to a sharp one it is sharp`() throws {
+        let view = Particle.View(camera: try Tests.camera(), viewport: Tests.rectangle(0, 0, 1920, 1080))
+        struct Solid: Particle.Form {
+            let place: Point<3, Double>
+            let view: Particle.View
+
+            func cast(_ grains: [Int], in setting: Double) -> Formation.Cast {
+                Formation.Cast(
+                    order: { _ in 0 },
+                    pose: { _ in
+                        Formation.Pose(view: view) { _ in
+                            let at = view.sight(of: place)?.position ?? Tests.at(0, 0)
+                            return Particle.Dot(x: at[0], y: at[1], radius: 1, color: .white, strength: 1, place: place)
+                        }
+                    }
+                )
+            }
+        }
+        let (start, end) = (Point<3, Double>(x: -1, y: 0, z: 0), Point<3, Double>(x: 1, y: 0.5, z: 5))
+        func dot(to end: Point<3, Double>, solid: Bool, at thousandths: Int = 1250) -> Particle.Dot? {
+            let formation = Formation(
+                [
+                    Formation.Step(Solid(place: start, view: view)),
+                    Formation.Step(Solid(place: end, view: view), by: { _ in Self.passage }, sharp: true, solid: solid),
+                ],
+                rate: `Particle Tests`.thirty
+            )
+            let walk = Formation.Walk(formation, [0], in: 1)
+            let clock = walk.clock(Tests.seconds(thousandths))
+            return walk.dot(0, walk.poses(clock), clock)
+        }
+        let share = Self.passage.share(of: 0, after: 1.25)
+        #expect(share > 0 && share < 1)
+        let solid = try #require(dot(to: end, solid: true))
+        #expect(solid.sharp)
+        #expect(dot(to: end, solid: true, at: 1500)?.sharp == false)
+        #expect(solid.mote.position == view.sight(of: Self.passage.place(from: start, to: end, share: share))?.position)
+        #expect(dot(to: end, solid: false)?.mote.position != solid.mote.position)
+        let behind = try #require(dot(to: Point(x: 0, y: 0, z: 1000), solid: true))
+        #expect(behind.mote.position == Tests.at(0, 0) && behind.mote.strength == 1)
     }
 }

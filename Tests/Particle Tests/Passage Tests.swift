@@ -57,4 +57,11 @@ extension `Particle Tests`.`A passage starts at one home and ends at the other` 
         #expect(Tests.distance(middle, straight) > 0.5)
         #expect(abs(Tests.distance(middle, Self.to) - Tests.distance(straight, Self.to)) < 1e-12)
     }
+
+    @Test
+    func `A particle that has had its time has arrived, whatever its easing gives at its end`() {
+        let passage = Particle.Passage(from: .zero, to: Tests.seconds(1000), each: Tests.seconds(500), easing: Easing { _ in 0.25 })
+        #expect(passage.share(of: 0, after: 0.25) == 0.25)
+        #expect(passage.share(of: 0, after: 0.5) == 1)
+    }
 }

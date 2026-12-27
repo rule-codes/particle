@@ -113,3 +113,50 @@ extension `Particle Tests`.`Homes lie on their shapes` {
         #expect(Particle.Points([]) == nil)
     }
 }
+
+extension `Particle Tests`.`Homes lie on their shapes` {
+    @Test
+    func `A spiral of no concentration has every home at its reach, and one that ends where it starts winds nowhere`() {
+        var spiral = Particle.Spiral(arms: 0, inner: 0.5, reach: 4, concentration: 0, winding: Angle.Radian.Value(3), width: 0.2)
+        for home in Self.homes(spiral) { #expect(abs(Tests.length(home.place.x, home.place.y, 0) - 4) < 1e-12) }
+        spiral.reach = 0.5
+        #expect(spiral.share(at: 2) == 0 && spiral.turn(at: 2) == 0)
+    }
+
+    @Test
+    func `A mesh without area has no surface, and one whose faces cancel has no normal`() throws {
+        let corners = [Point<3, Double>(x: 0, y: 0, z: 0), Point(x: 1, y: 0, z: 0), Point(x: 0, y: 1, z: 0)]
+        let line = try Mesh(vertices: [corners[0], corners[1], Point(x: 2, y: 0, z: 0)], faces: [Polygon(0, 1, 2)])
+        #expect(Particle.Surface(line) == nil)
+        let sheet = try Mesh(vertices: corners, faces: [Polygon(0, 1, 2), Polygon(0, 2, 1)])
+        let surface = try #require(Particle.Surface(sheet))
+        for home in Self.homes(surface).prefix(20) { #expect(home.normal == nil) }
+    }
+
+    @Test
+    func `A seed scatters a text's homes within the cells they had without one`() throws {
+        let font = ISO.`14496`.`22`.FontFile(sketches: [.init(advance: 500, contours: []), .init(advance: 500, contours: [[(0, 0), (400, 0), (400, 700), (0, 700)]])], mapping: [0x41: 1])
+        let text = try Typesetting.Text("A", font: font, size: 100)
+        let even = try #require(Particle.Points(text, spacing: 3))
+        let scattered = try #require(Particle.Points(text, spacing: 3, seed: Threefry.Key(1, 2)))
+        #expect(scattered == Particle.Points(text, spacing: 3, seed: Threefry.Key(1, 2)))
+        #expect(scattered != even)
+        #expect(Set(scattered.places.map(\.x)).count > Set(even.places.map(\.x)).count)
+    }
+
+    @Test
+    func `A shape of one place or many gives each its share`() throws {
+        let places = (0..<4).map { Point<3, Double>(x: Double($0), y: 0, z: 0) }
+        let points = try #require(Particle.Points(places))
+        let homes = Self.homes(points)
+        for place in places { #expect(abs(homes.count { $0.place == place } - 500) < 100) }
+    }
+
+    @Test
+    func `A spiral's arms divide the turn, and its homes fill its thickness on both sides`() {
+        let spiral = Particle.Spiral(arms: 4, inner: 0, reach: 4, winding: Angle.Radian.Value(3), width: 0.2, thickness: 2)
+        #expect(spiral.direction(of: 1) == Double.pi / 2)
+        let heights = Self.homes(spiral).map(\.place.z)
+        #expect(heights.contains { $0 > 0.5 } && heights.contains { $0 < -0.5 })
+    }
+}

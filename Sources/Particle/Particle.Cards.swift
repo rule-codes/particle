@@ -21,27 +21,15 @@ extension Particle.Cards {
         cards.append(card)
     }
 
-    var size: (width: Int, height: Int) {
-        (
-            Int(Swift.max(((frame.urx.underlying - frame.llx.underlying) * scale).rounded(.up), 0)),
-            Int(Swift.max(((frame.ury.underlying - frame.lly.underlying) * scale).rounded(.up), 0))
-        )
-    }
-
     public var raster: Raster<Picture.Pixel> {
-        let (width, height) = size
-        var pixels = [Picture.Pixel](repeating: .transparent, count: width * height)
-        let order = cards.indices.sorted { cards[$0].distance > cards[$1].distance || (cards[$0].distance == cards[$1].distance && $0 < $1) }
-        for index in order {
-            draw(cards[index], into: &pixels, width: width, height: height)
+        get throws(Raster<Picture.Pixel>.Error) {
+            let (width, height) = try Particle.size(of: frame, scale: scale)
+            var pixels = [Picture.Pixel](repeating: .transparent, count: Swift.max(width &* height, 0))
+            for card in cards.sorted(by: { $0.distance > $1.distance }) {
+                draw(card, into: &pixels, width: width, height: height)
+            }
+            return try Raster(width: Cardinal(width.magnitude), height: Cardinal(height.magnitude), pixels: pixels)
         }
-        let raster: Raster<Picture.Pixel>
-        do throws(Raster<Picture.Pixel>.Error) {
-            raster = try Raster(width: Cardinal(UInt(width)), height: Cardinal(UInt(height)), pixels: pixels)
-        } catch {
-            preconditionFailure("the cards hold a pixel for every place of their raster")
-        }
-        return raster
     }
 
     func draw(_ card: Particle.Card, into pixels: inout [Picture.Pixel], width: Int, height: Int) {
@@ -51,21 +39,22 @@ extension Particle.Cards {
         let half = card.softness(scale: scale) * scale
         func slab(_ edge: (Double, Double), _ other: (Double, Double)) -> (x: Double, y: Double, width: Double)? {
             let length = (edge.0 * edge.0 + edge.1 * edge.1).squareRoot()
-            guard length > 1e-12, length.isFinite else { return nil }
+            guard length != 0, length.isFinite else { return nil }
             let normal = (-edge.1 / length, edge.0 / length)
-            return (normal.0, normal.1, Swift.abs(normal.0 * other.0 + normal.1 * other.1))
+            return (normal.0, normal.1, (normal.0 * other.0 + normal.1 * other.1).magnitude)
         }
         guard let first = slab(across, along), let second = slab(along, across), center.0.isFinite, center.1.isFinite else { return }
         let extent = card.extent(scale: scale)
         let low = ((extent.llx.underlying - frame.llx.underlying) * scale, (extent.lly.underlying - frame.lly.underlying) * scale)
         let high = ((extent.urx.underlying - frame.llx.underlying) * scale, (extent.ury.underlying - frame.lly.underlying) * scale)
-        guard low.0.isFinite, low.1.isFinite, high.0.isFinite, high.1.isFinite else { return }
-        func index(_ place: Double, _ rounding: FloatingPointRoundingRule, below count: Int) -> Int {
-            Int(Swift.min(Swift.max((place - 0.5).rounded(rounding), -1), Double(count)))
-        }
-        let columns = (low: Swift.max(index(low.0, .up, below: width), 0), high: Swift.min(index(high.0, .down, below: width), width - 1))
-        let rows = (low: Swift.max(index(low.1, .up, below: height), 0), high: Swift.min(index(high.1, .down, below: height), height - 1))
-        guard columns.low <= columns.high, rows.low <= rows.high else { return }
+        let columns = (
+            low: Particle.cell((low.0 - 0.5).rounded(.up), from: 0, below: width &+ 1),
+            high: Particle.cell((high.0 - 0.5).rounded(.down), from: -1, below: width)
+        )
+        let rows = (
+            low: Particle.cell((low.1 - 0.5).rounded(.up), from: 0, below: height &+ 1),
+            high: Particle.cell((high.1 - 0.5).rounded(.down), from: -1, below: height)
+        )
         let paper = card.color.pixel
         let brightness = Float(Swift.min(Swift.max(card.brightness, 0), 1))
         let glint = Float(card.glint.isFinite ? Swift.min(Swift.max(card.glint, 0), 1) : 0)
@@ -88,13 +77,13 @@ extension Particle.Cards {
                     slabs: (first, second)
                 )
                 if covered > 0 {
-                    let index = row * width + column
+                    let index = row &* width &+ column
                     let top = source * Float(covered)
                     pixels[index].lanes = top + pixels[index].lanes * (1 - top.w)
                 }
-                column += 1
+                column &+= 1
             }
-            row += 1
+            row &+= 1
         }
     }
 
@@ -109,6 +98,10 @@ extension Particle.Cards {
 
 extension Particle.Cards: Picture.Image.Drawing {
     public func raster(through renderer: Picture.Renderer) throws(Picture.Renderer.Error) -> Raster<Picture.Pixel> {
-        raster
+        do throws(Raster<Picture.Pixel>.Error) {
+            return try raster
+        } catch {
+            throw .drawing(Picture.Image.Failure(error))
+        }
     }
 }

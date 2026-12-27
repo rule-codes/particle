@@ -6,6 +6,8 @@ extension Particle {
 
         public let running: [Double]
 
+        public let length: Double
+
         init?(pieces: some Swift.Sequence<Piece>) {
             self.init(owning: Array(pieces))
         }
@@ -26,6 +28,7 @@ extension Particle {
             guard total > 0, total.isFinite else { return nil }
             self.pieces = kept
             self.running = running
+            self.length = total
         }
     }
 }
@@ -39,24 +42,23 @@ extension Particle.Trace {
             return nil
         }
         var pieces: [Piece] = []
-        pieces.reserveCapacity(flat.subpaths.reduce(0) { $0 + $1.segments.count + 1 })
+        pieces.reserveCapacity(flat.subpaths.reduce(0) { $0 &+ $1.segments.count &+ 1 })
+        var bounds = Particle.Bounds()
         for subpath in flat.subpaths {
             var at = subpath.start
             for segment in subpath.segments {
-                guard let end = segment.end else { continue }
-                pieces.append(Piece(start: Point(x: at[0], y: at[1], z: 0), end: Point(x: end[0], y: end[1], z: 0)))
-                at = end
+                if let end = segment.end {
+                    pieces.append(Piece(start: Point(x: at[0], y: at[1], z: 0), end: Point(x: end[0], y: end[1], z: 0)))
+                    bounds.hold(at)
+                    bounds.hold(end)
+                    at = end
+                }
             }
             if subpath.isClosed {
                 pieces.append(Piece(start: Point(x: at[0], y: at[1], z: 0), end: Point(x: subpath.start[0], y: subpath.start[1], z: 0)))
             }
         }
-        let middle = Particle.middle(
-            of: (0..<2 * pieces.count).lazy.map { [pieces] index in
-                let point = index.isMultiple(of: 2) ? pieces[index / 2].start : pieces[index / 2].end
-                return Picture.Plane.Point<2>([point.x, point.y])
-            }
-        )
+        let middle = bounds.middle
         for index in pieces.indices {
             let piece = pieces[index]
             pieces[index] = Piece(
@@ -77,16 +79,14 @@ extension Particle.Trace {
 }
 
 extension Particle.Trace {
-    public var length: Double { running[running.index(before: running.endIndex)] }
-
-    func spot(at distance: Double) -> (piece: Int, share: Double) {
-        var (from, to) = (running.startIndex, running.endIndex - 1)
+    func spot(at distance: Double) -> (index: Int, piece: Piece, share: Double) {
+        var (from, to) = (0, running.endIndex - 1)
         while from < to {
-            let middle = from + (to - from) / 2
-            if running[middle] < distance { from = middle + 1 } else { to = middle }
+            let middle = from &+ (to &- from) / 2
+            if running[middle] < distance { from = middle &+ 1 } else { to = middle }
         }
         let piece = pieces[from]
-        return (from, Swift.min(Swift.max((distance - (running[from] - piece.length)) / piece.length, 0), 1))
+        return (from, piece, Swift.min(Swift.max((distance - (running[from] - piece.length)) / piece.length, 0), 1))
     }
 
     func around(_ distance: Double) -> Double {
@@ -97,18 +97,19 @@ extension Particle.Trace {
 
     public func place(along distance: Double) -> Point<3, Double> {
         let spot = spot(at: around(distance))
-        return pieces[spot.piece].point(at: spot.share)
+        return spot.piece.point(at: spot.share)
     }
 
     public func unbroken(from start: Double, to end: Double) -> Bool {
-        var at = spot(at: around(start)).piece
-        let last = spot(at: around(end)).piece
-        let wraps = around(end) < around(start)
-        var steps = wraps ? pieces.count - at + last : last - at
+        let (from, to) = (around(start), around(end))
+        var (at, here, _) = spot(at: from)
+        let last = spot(at: to).index
+        var steps = to < from ? pieces.count &- at &+ last : last &- at
         while steps > 0 {
-            let next = (at + 1) % pieces.count
-            guard pieces[at].end == pieces[next].start else { return false }
-            at = next
+            at = at < pieces.endIndex - 1 ? at &+ 1 : 0
+            let next = pieces[at]
+            guard here.end == next.start else { return false }
+            here = next
             steps -= 1
         }
         return true

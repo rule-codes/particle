@@ -58,3 +58,12 @@ extension `Particle Tests`.`A drift carries motes through a box and wraps them i
         #expect(dots == drift.motes(at: Tests.seconds(2500)))
     }
 }
+
+extension `Particle Tests`.`A drift carries motes through a box and wraps them in it` {
+    @Test
+    func `A box of no width holds its motes on its line`() {
+        var drift = Self.drift(sway: 0)
+        drift.box = Tests.rectangle(440, 200, 0, 640)
+        #expect(drift.motes(after: 3).allSatisfy { $0.position[0] == 440 })
+    }
+}

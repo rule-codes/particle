@@ -133,9 +133,9 @@ extension `Particle Tests`.`A swept disc spreads the same bits as the plain spre
     }
 
     @Test
-    func `Lines across, along, outside and at the edges of the raster, one after another`() {
+    func `Lines across, along, outside and at the edges of the raster, one after another`() throws {
         let light = Particle.Light(frame: Tests.rectangle(0, 0, 120, 80))
-        var sums = Particle.Light.Sums(light)
+        var sums = try Particle.Light.Sums(light)
         var plain = sums.values.map(\.lanes)
         let pieces: [(start: (x: Double, y: Double), end: (x: Double, y: Double), radius: Double)] = [
             ((10.3, 12.7), (54.9, 31.2), 1.25),

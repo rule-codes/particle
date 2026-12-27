@@ -41,7 +41,7 @@ extension Particle.Grain {
             brightness: style.brightness.least + style.brightness.spread * look[2],
             tone: style.tone * (look[3] - 0.5),
             phase: 2 * Double.pi * look[4],
-            hue: Int(look[5] * 1000)
+            hue: Particle.cell(look[5] * 1000, from: 0, below: 1000)
         )
     }
 }

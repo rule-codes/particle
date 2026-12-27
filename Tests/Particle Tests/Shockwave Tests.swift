@@ -155,3 +155,18 @@ import Timeline
         }
     }
 }
+
+extension `Shockwave Tests` {
+    @Test func `a trail of more echoes than can be counted has those the wave has thrown, and no more`() {
+        var style = Self.shockwave.style
+        style.trail = .init(count: Cardinal(UInt.max), lag: 1, fade: 0.5)
+        let wave = Particle.Shockwave(at: Self.shockwave.place, style: style)
+        #expect(wave.rings(at: .init(spread: 0)).count == 1)
+        style.trail = .init(count: Cardinal(UInt.max), lag: 0, fade: 0.5)
+        #expect(Particle.Shockwave(at: Self.shockwave.place, style: style).rings(at: .init(spread: 0.5)).count == 1)
+    }
+
+    @Test func `a ring without a pen lights nothing`() {
+        #expect(Particle.Shockwave.Ring(radius: 5, pen: 0, light: 1, color: .white).light(at: 5) == 0)
+    }
+}

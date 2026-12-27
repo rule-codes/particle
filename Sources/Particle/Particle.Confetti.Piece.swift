@@ -45,7 +45,7 @@ extension Particle.Confetti.Piece {
             shape < 0.5
             ? (24 + 16 * draws[12], 7 + 4 * draws[13], .rectangle)
             : shape < 0.8 ? (14 + 7 * draws[12], 14 + 7 * draws[12], .rectangle) : (14 + 7 * draws[12], 14 + 7 * draws[12], .ellipse)
-        self.init(flight: flight, width: width, height: height, cut: cut, colour: colours[Int(draws[14] * Double(colours.count)) % colours.count])
+        self.init(flight: flight, width: width, height: height, cut: cut, colour: colours[Particle.cell(draws[14] * Double(colours.count), from: 0, below: colours.count)])
     }
 }
 

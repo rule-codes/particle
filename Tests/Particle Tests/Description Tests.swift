@@ -97,9 +97,9 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
         let light = Self.light
         let cards = Self.cards
         let drawn: [String: UInt64] = [
-            "light": Self.digest(light.raster),
+            "light": Self.digest(try light.raster),
             "light drawn": Self.digest(try Self.drawn([light.element])),
-            "cards": Self.digest(cards.raster),
+            "cards": Self.digest(try cards.raster),
             "cards drawn": Self.digest(try Self.drawn([cards.element])),
             "bloomed": Self.digest(try Self.drawn(Picture([cards.element, light.element]).bloom(in: Self.frame, deviation: 4))),
         ]
@@ -131,11 +131,11 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
     @Test
     func `A renderer draws a light's element as the image of its raster, bit for bit`() throws {
         let light = Self.light
-        let held = Picture.Image(light.raster, placement: Picture.Transform(rows: [[1 / 1.5, 0, 0], [0, 1 / 1.5, 0]]))
+        let held = try Picture.Image(light.raster, placement: Picture.Transform(rows: [[1 / 1.5, 0, 0], [0, 1 / 1.5, 0]]))
         let element = Picture.Element.layer(Picture.Layer([.fill(Self.area, .image(held))], operator: .lighter))
         #expect(try Self.drawn([light.element]) == Self.drawn([element]))
         let cards = Self.cards
-        let laid = Picture.Element.fill(Self.area, .image(Picture.Image(cards.raster)))
+        let laid = try Picture.Element.fill(Self.area, .image(Picture.Image(cards.raster)))
         #expect(try Self.drawn([cards.element]) == Self.drawn([laid]))
     }
 
@@ -179,7 +179,7 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
     @Test
     func `Every stored property of a light and a mote is written, and lights that differ are written apart`() throws {
         let labels = { (value: Any) in Mirror(reflecting: value).children.map { $0.label ?? "" } }
-        #expect(labels(Self.light) == ["frame", "scale", "footprint", "width", "height", "additions"])
+        #expect(labels(Self.light) == ["frame", "scale", "footprint", "additions"])
         #expect(labels(Self.mote(0)) == ["position", "radius", "color", "strength", "blur"])
         var moved = Self.light
         moved.add(Self.mote(99))
@@ -210,5 +210,86 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
         let corners: [Picture.Plane.Point<2>] = [at(0, 0), at(120, 0), at(120, 80), at(0, 80)]
         let sides = zip(corners, corners.dropFirst() + corners.prefix(1)).map { Picture.Plane.Path.Segment.line(.init(start: $0, end: $1)) }
         return Picture.Plane.Path(subpaths: [.init(start: corners[0], segments: sides, isClosed: true)])
+    }
+}
+
+extension `Particle Tests`.`Light and cards are descriptions, drawn by the renderer that draws them` {
+    static func light(_ write: (inout Picture.Coder.Writer) -> Void) throws -> Particle.Light {
+        var writer = Picture.Coder.Writer()
+        writer.rectangle(frame)
+        writer.double(1)
+        writer.double(1.25)
+        writer.count(1)
+        write(&writer)
+        var reader = Picture.Coder.Reader(writer.bytes[...])
+        return try Particle.Light(from: &reader)
+    }
+
+    @Test
+    func `A light within a light of another frame or scale is refused when it is read`() throws {
+        #expect(throws: Picture.Coder.Error.invalid("Particle.Light.Addition")) {
+            try Self.light { writer in
+                writer.tag(2)
+                writer.rectangle(Picture.Plane.Rectangle(llx: 0, lly: 0, urx: 5, ury: 5))
+                writer.double(1)
+                writer.double(1.25)
+                writer.count(0)
+            }
+        }
+    }
+
+    @Test
+    func `A trail of nothing or of one still mote that is read draws nothing or a point`() throws {
+        let none = try Self.light { writer in
+            writer.tag(1)
+            writer.count(0)
+            writer.double(0)
+        }
+        #expect(try none.sum == .zero)
+        var point = Particle.Light(frame: Self.frame)
+        point.add(Self.mote(7))
+        let still = try Self.light { writer in
+            writer.tag(1)
+            writer.count(2)
+            let mote = Self.mote(7)
+            for _ in 0..<2 {
+                writer.point(mote.position)
+                writer.double(mote.radius)
+                writer.color(mote.color)
+                writer.double(mote.strength)
+                writer.double(mote.blur)
+            }
+            writer.double(0)
+        }
+        let (read, drawn) = (try still.raster.pixels, try point.raster.pixels)
+        #expect(zip(read, drawn).allSatisfy { abs($0.color.red - $1.color.red) < 1e-6 && abs($0.alpha - $1.alpha) < 1e-6 })
+    }
+
+    @Test
+    func `A kind of light or of cut that is not known is refused when it is read, and a rectangle is read back`() throws {
+        #expect(throws: Picture.Coder.Error.unknown(case: 9, of: "Particle.Light.Addition")) { try Self.light { $0.tag(9) } }
+        var cards = Particle.Cards(frame: Self.frame)
+        cards.add(Particle.Card(center: Self.at(5, 6), across: Vector([3, 1]), along: Vector([-1, 4]), color: .white, brightness: 0.5, distance: 3))
+        var writer = Picture.Coder.Writer()
+        try cards.write(into: &writer)
+        var reader = Picture.Coder.Reader(writer.bytes[...])
+        #expect(try Particle.Cards(from: &reader) == cards)
+        #expect(reader.bytes.isEmpty)
+        var start = Picture.Coder.Writer()
+        start.rectangle(Self.frame)
+        start.double(1)
+        start.count(1)
+        start.point(Self.at(5, 6))
+        start.vector(Vector<2, Double>([3, 1]))
+        start.vector(Vector<2, Double>([-1, 4]))
+        start.tag(7)
+        var broken = Picture.Coder.Reader((start.bytes + writer.bytes.dropFirst(start.bytes.count))[...])
+        #expect(throws: Picture.Coder.Error.unknown(case: 7, of: "Particle.Card.Cut")) { try Particle.Cards(from: &broken) }
+    }
+
+    @Test
+    func `Light and cards are written under the names of their kinds`() {
+        #expect(Particle.Light.kind == "Particle.Light")
+        #expect(Particle.Cards.kind == "Particle.Cards")
     }
 }

@@ -8,7 +8,7 @@ extension Particle.Light: Picture.Coder.Drawing {
         writer.rectangle(frame)
         writer.double(scale)
         writer.double(footprint)
-        writer.count(Cardinal(UInt(additions.count)))
+        writer.count(Cardinal(additions.count.magnitude))
         for addition in additions {
             switch addition {
             case .mote(let mote):
@@ -17,7 +17,7 @@ extension Particle.Light: Picture.Coder.Drawing {
 
             case .trail(let motes, let persistence):
                 writer.tag(1)
-                writer.count(Cardinal(UInt(motes.count)))
+                writer.count(Cardinal(motes.count.magnitude))
                 for mote in motes { Self.write(mote, into: &writer) }
                 writer.double(persistence)
 
@@ -33,7 +33,7 @@ extension Particle.Light: Picture.Coder.Drawing {
         let scale = try reader.double()
         self.init(frame: frame, scale: scale, footprint: try reader.double())
         let count = Int(bitPattern: try reader.count())
-        for _ in 0..<count {
+        for _ in 0..<count.magnitude {
             switch try reader.tag() {
             case 0:
                 additions.append(.mote(try Self.mote(from: &reader)))
@@ -42,11 +42,16 @@ extension Particle.Light: Picture.Coder.Drawing {
                 let length = Int(bitPattern: try reader.count(least: 56))
                 var motes: [Particle.Mote] = []
                 motes.reserveCapacity(length)
-                for _ in 0..<length { motes.append(try Self.mote(from: &reader)) }
+                for _ in 0..<length.magnitude { motes.append(try Self.mote(from: &reader)) }
                 additions.append(.trail(motes, persistence: try reader.double()))
 
             case 2:
-                additions.append(.light(try Self(from: &reader)))
+                let other = try Self(from: &reader)
+                do throws(Particle.Light.Error) {
+                    try add(other)
+                } catch {
+                    throw .invalid("Particle.Light.Addition")
+                }
 
             case let other:
                 throw .unknown(case: other, of: "Particle.Light.Addition")

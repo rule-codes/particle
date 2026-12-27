@@ -20,9 +20,9 @@ extension Particle.Shockwave {
         guard moment.spread >= 0, moment.spread < 1 else { return [] }
         let trail = style.trail ?? Style.Trail(count: .zero, lag: 0, fade: 1)
         var rings: [Ring] = []
-        rings.reserveCapacity(Int(clamping: trail.count) + 1)
         var echo = 0
         let lag = Swift.max(trail.lag, 0)
+        rings.reserveCapacity(Particle.cell(1 / lag, from: 0, below: Int(clamping: trail.count)) &+ 2)
         var spread = moment.spread * (1 + Double(Int(clamping: trail.count)) * lag)
         var light = 1.0
         while spread >= 0, echo <= Int(clamping: trail.count) {

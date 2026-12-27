@@ -26,12 +26,12 @@ extension Particle.Shutter {
 
     private func sampled<Value>(closing instant: Rational, _ value: (Rational) -> Value) -> [Value] {
         let count = Int(clamping: samples)
-        guard count > 1, open.polarity == .positive else { return [value(instant)] }
+        guard count > 0, open.polarity == .positive else { return [value(instant)] }
         let gap: Rational
         do throws(Rational.Error) {
             gap = try open.divided(by: Rational(count - 1))
         } catch {
-            preconditionFailure("More than one sample leaves a gap")
+            return [value(instant)]
         }
         let opened = instant - open
         return (0..<count).map { value(opened + Rational($0) * gap) }

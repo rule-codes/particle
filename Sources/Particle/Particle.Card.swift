@@ -47,7 +47,7 @@ extension Particle.Card {
             let top = view.sight(of: end(pose.along, height / 2))
         else { return nil }
         let normal = view.direction(pose.normal)
-        let facing = Swift.abs(normal.z)
+        let facing = normal.z.magnitude
         self.init(
             center: middle.position,
             across: Vector(x: side.position[0] - middle.position[0], y: side.position[1] - middle.position[1]),
@@ -84,12 +84,12 @@ extension Particle.Card {
 
         case .ellipse:
             let determinant = across.x * along.y - along.x * across.y
-            guard Swift.abs(determinant) > 1e-12 else { return 0 }
+            guard determinant != 0 else { return 0 }
             let u = (offset.x * along.y - offset.y * along.x) / determinant
             let v = (across.x * offset.y - across.y * offset.x) / determinant
             let radius = (u * u + v * v).squareRoot()
             let thin = Swift.min(1, Swift.min(slabs.first.width, slabs.second.width) / half)
-            guard radius > 1e-12 else { return thin }
+            guard radius != 0 else { return thin }
             let gradient = (
                 x: (along.y * u - across.y * v) / (determinant * radius),
                 y: (-along.x * u + across.x * v) / (determinant * radius)
@@ -108,7 +108,7 @@ extension Particle.Card {
 
     public func extent(scale: Double = 1) -> Picture.Plane.Rectangle {
         let soft = 2 * softness(scale: scale)
-        let reach = (x: Swift.abs(across.x) + Swift.abs(along.x) + soft, y: Swift.abs(across.y) + Swift.abs(along.y) + soft)
+        let reach = (x: across.x.magnitude + along.x.magnitude + soft, y: across.y.magnitude + along.y.magnitude + soft)
         return Picture.Plane.Rectangle(
             llx: .quantized(center[0] - reach.x),
             lly: .quantized(center[1] - reach.y),
@@ -119,8 +119,8 @@ extension Particle.Card {
 
     public func reach(scale: Double = 1) -> Double {
         let soft = 2 * softness(scale: scale)
-        let x = Swift.abs(across.x) + Swift.abs(along.x) + soft
-        let y = Swift.abs(across.y) + Swift.abs(along.y) + soft
+        let x = across.x.magnitude + along.x.magnitude + soft
+        let y = across.y.magnitude + along.y.magnitude + soft
         return (x * x + y * y).squareRoot()
     }
 

@@ -30,7 +30,7 @@ extension Particle {
 
 extension Particle.Sheen {
     public func glint(normal: Vector<3, Double>) -> Double {
-        let aligned = Swift.abs(normal.dot(halfway.vector))
+        let aligned = normal.dot(halfway.vector).magnitude
         guard aligned > 0 else { return 0 }
         let glint = strength * Double.exp(Swift.max(sharpness, 0) * Double.log(Swift.min(aligned, 1)))
         return glint.isFinite ? Swift.min(Swift.max(glint, 0), 1) : 0

@@ -8,22 +8,32 @@ extension Particle {
     }
 
     static func middle(of points: some Swift.Sequence<Picture.Plane.Point<2>>) -> (x: Double, y: Double) {
-        var low = (x: Double.infinity, y: Double.infinity)
-        var high = (x: -Double.infinity, y: -Double.infinity)
-        for point in points {
-            low = (Swift.min(low.x, point[0]), Swift.min(low.y, point[1]))
-            high = (Swift.max(high.x, point[0]), Swift.max(high.y, point[1]))
-        }
-        guard low.x <= high.x, low.y <= high.y else { return (0, 0) }
-        return ((low.x + high.x) / 2, (low.y + high.y) / 2)
+        var bounds = Bounds()
+        for point in points { bounds.hold(point) }
+        return bounds.middle
     }
 
     static func centred(_ first: Double, _ second: Double, _ third: Double) -> Double {
         (first + second + third - 1.5) / 1.5
     }
+
+    static func cell(_ place: Double, from low: Int, below end: Int) -> Int {
+        guard place > Double(low) else { return low }
+        let high = end &- 1
+        guard place < Double(high) else { return high }
+        return Int(place)
+    }
 }
 
 extension Particle {
+    static func size(of frame: Picture.Plane.Rectangle, scale: Double) throws(Raster<Picture.Pixel>.Error) -> (width: Int, height: Int) {
+        let across = Swift.max(((frame.urx.underlying - frame.llx.underlying) * scale).rounded(.up), 0)
+        let down = Swift.max(((frame.ury.underlying - frame.lly.underlying) * scale).rounded(.up), 0)
+        guard let width = Int(exactly: across), let height = Int(exactly: down) else { throw .count }
+        guard !width.multipliedReportingOverflow(by: height).overflow else { throw .count }
+        return (width, height)
+    }
+
     static func placement(of frame: Picture.Plane.Rectangle, scale: Double) -> Picture.Transform {
         Picture.Transform(rows: [[1 / scale, 0, frame.llx.underlying], [0, 1 / scale, frame.lly.underlying]])
     }

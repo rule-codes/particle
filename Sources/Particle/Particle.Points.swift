@@ -33,7 +33,7 @@ extension Particle.Points {
 
 extension Particle.Points: Particle.Shape {
     public func home(_ draws: Particle.Draws) -> Particle.Home {
-        let index = Swift.min(Int(draws[0] * Double(places.count)), places.index(before: places.endIndex))
+        let index = Particle.cell(draws[0] * Double(places.count), from: 0, below: places.count)
         return Particle.Home(place: places[index], normal: normal)
     }
 }

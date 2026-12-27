@@ -5,8 +5,7 @@ extension Particle.Formation {
         public let formation: Particle.Formation<Grain, Setting, Failure>
         public let grains: [Grain]
         public let casts: [Cast]
-        let passages: [Particle.Passage?]
-        let orders: [[Double]]
+        let legs: [Particle.Leg]
 
         public init(_ formation: Particle.Formation<Grain, Setting, Failure>, _ grains: [Grain], in setting: Setting) throws(Failure) {
             var casts: [Cast] = []
@@ -15,8 +14,7 @@ extension Particle.Formation {
             self.formation = formation
             self.grains = grains
             self.casts = casts
-            self.passages = formation.steps.map { $0.passage?(setting) }
-            self.orders = casts.map { cast in grains.map { cast.order($0) } }
+            self.legs = zip(formation.steps, casts).map { step, cast in Particle.Leg(passage: step.passage?(setting), orders: grains.map { cast.order($0) }) }
         }
     }
 }
@@ -30,20 +28,16 @@ extension Particle.Formation.Walk {
         casts.map { $0.pose(clock) }
     }
 
-    func share(_ step: Int, _ grain: Ordinal, _ clock: Particle.Clock) -> Double {
-        passages[step].map { $0.share(of: orders[step][unchecked: grain], after: clock.seconds) } ?? 1
-    }
-
     public func dot(_ grain: Ordinal, _ poses: [Particle.Formation<Grain, Setting, Failure>.Pose], _ clock: Particle.Clock) -> Particle.Dot? {
-        guard !poses.isEmpty else { return nil }
-        let seen = grains[unchecked: grain]
-        var last = poses.endIndex - 1
-        while last > 0, share(last, grain, clock) < 1 { last -= 1 }
+        guard let place = Int(exactly: grain), place < grains.count else { return nil }
+        let seen = grains[place]
+        var last = Swift.min(legs.count, poses.count) &- 1
+        guard last >= 0 else { return nil }
+        while last > 0, legs[last].share(place, after: clock.seconds) < 1 { last -= 1 }
         var dot = poses[last].dot(seen)
-        for index in poses.indices.dropFirst(last + 1) {
-            guard let passage = passages[index] else { continue }
-            let share = passage.share(of: orders[index][unchecked: grain], after: clock.seconds)
-            guard share > 0 else { continue }
+        for index in poses.indices where index > last && index < legs.count {
+            guard let passage = legs[index].passage, case let share = passage.share(of: legs[index].orders[place], after: clock.seconds), share > 0
+            else { continue }
             let step = formation.steps[index]
             dot = dot.mixed(to: poses[index].dot(seen), at: share, through: passage, seen: step.solid ? poses[index].view : nil)
             dot.sharp = step.sharp
@@ -63,7 +57,7 @@ extension Particle.Formation.Walk {
         let clocks = instants.map { clock($0, opened: instants.first) }
         let poses = clocks.map { self.poses($0) }
         var light = Particle.Light(frame: frame)
-        for grain in grains.indices.map({ Ordinal(UInt($0)) }) {
+        for grain in grains.indices.map({ Ordinal($0.magnitude) }) {
             let dots = zip(clocks, poses).compactMap { dot(grain, $1, $0) }
             light.add(dots, persistence: persistence, faintest: faintest)
         }

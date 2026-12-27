@@ -7,7 +7,7 @@ extension Particle.Cards: Picture.Coder.Drawing {
     public func write(into writer: inout Picture.Coder.Writer) throws(Picture.Coder.Error) {
         writer.rectangle(frame)
         writer.double(scale)
-        writer.count(Cardinal(UInt(cards.count)))
+        writer.count(Cardinal(cards.count.magnitude))
         for card in cards {
             writer.point(card.center)
             writer.vector(card.across)
@@ -29,7 +29,7 @@ extension Particle.Cards: Picture.Coder.Drawing {
         let frame = try reader.rectangle()
         self.init(frame: frame, scale: try reader.double())
         let count = Int(bitPattern: try reader.count(least: 113))
-        for _ in 0..<count {
+        for _ in 0..<count.magnitude {
             let center = try reader.point()
             let across: Vector<2, Double> = try reader.vector()
             let along: Vector<2, Double> = try reader.vector()

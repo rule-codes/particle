@@ -82,3 +82,11 @@ import Testing
         #expect(Picture(plain, at: .init(shone: 0.5)) == Picture(Self.twinkle, at: .init(shone: 0.5)))
     }
 }
+
+extension `Glint Tests` {
+    @Test func `a glint over nothing has no middle and draws nothing`() {
+        let glint = Particle.Glint(over: Picture.Plane.Path(subpaths: []), style: Self.glint().style)
+        #expect(glint.middle(at: .init(swept: 0.5)) == nil)
+        #expect(Picture(glint, at: .init(swept: 0.5)) == .empty)
+    }
+}

@@ -3,10 +3,92 @@
     import Particle
     import Picture
     import Picture_Coder
+    import Rate
     import Testing
     import Threefry
 
     extension Allocations {
+        struct Row: Particle.Form {
+            let height: Double
+
+            func cast(_ grains: [Int], in setting: Double) -> Particle.Formation<Int, Double, Never>.Cast {
+                .init(
+                    order: { _ in 0 },
+                    pose: { _ in .init { _ in Particle.Dot(x: setting, y: height, radius: 1, color: .white, strength: 1) } }
+                )
+            }
+        }
+
+        static func formation() throws -> Particle.Formation<Int, Double, Never> {
+            .init(
+                [
+                    .init(Row(height: 0)),
+                    .init(Row(height: 9), by: { _ in Particle.Passage(from: .zero, to: Rational(2), each: Rational(2)) }),
+                ],
+                rate: try Rate(24)
+            )
+        }
+
+        static let trace = Particle.Trace(through: [Point(x: 0, y: 0, z: 0), Point(x: 3, y: 0, z: 0), Point(x: 3, y: 4, z: 0)])
+
+        @Test
+        func `Walk making by hand`() throws {
+            let formation = try Self.formation()
+            Self.record("Particle.Formation.Walk.init(_:_:in:)", expected: 13) {
+                Benchmark.consume(Particle.Formation<Int, Double, Never>.Walk(formation, [1], in: 1))
+            }
+        }
+
+        @Test
+        func `Walk dot by hand`() throws {
+            let formation = try Self.formation()
+            let walk = Particle.Formation<Int, Double, Never>.Walk(formation, [1], in: 1)
+            let clock = walk.clock(Rational(1))
+            let poses = walk.poses(clock)
+            Self.record("Particle.Formation.Walk.dot(_:_:_:)", expected: 0) { Benchmark.consume(walk.dot(0, poses, clock)) }
+        }
+
+        @Test
+        func `Walk light by hand`() throws {
+            let formation = try Self.formation()
+            let walk = Particle.Formation<Int, Double, Never>.Walk(formation, [1], in: 1)
+            Self.record("Particle.Formation.Walk.light(at:shutter:frame:persistence:faintest:)", expected: 14) {
+                Benchmark.consume(walk.light(at: Rational(1), shutter: .closed, frame: .unit, persistence: 0, faintest: 0))
+            }
+        }
+
+        @Test
+        func `Points home by hand`() throws {
+            let points = try #require(Particle.Points([Point(x: 0, y: 0, z: 0)]))
+            let draws = Particle.Draws(seed: Threefry.Key(1, 1), particle: 1)
+            Self.record("Particle.Points.home(_:)", expected: 0) { Benchmark.consume(points.home(draws)) }
+        }
+
+        @Test
+        func `Trace length by hand`() throws {
+            let trace = try #require(Self.trace)
+            Self.record("Particle.Trace.length", expected: 0) { Benchmark.consume(trace.length) }
+        }
+
+        @Test
+        func `Trace place by hand`() throws {
+            let trace = try #require(Self.trace)
+            Self.record("Particle.Trace.place(along:)", expected: 0) { Benchmark.consume(trace.place(along: 4)) }
+        }
+
+        @Test
+        func `Trace unbroken by hand`() throws {
+            let trace = try #require(Self.trace)
+            Self.record("Particle.Trace.unbroken(from:to:)", expected: 0) { Benchmark.consume(trace.unbroken(from: 5, to: 1)) }
+        }
+
+        @Test
+        func `Trace home by hand`() throws {
+            let trace = try #require(Self.trace)
+            let draws = Particle.Draws(seed: Threefry.Key(1, 1), particle: 1)
+            Self.record("Particle.Trace.home(_:)", expected: 0) { Benchmark.consume(trace.home(draws)) }
+        }
+
         @Test
         func `Cards adding by hand`() {
             var cards = Particle.Cards(frame: .unit)
@@ -29,7 +111,7 @@
         @Test
         func `Cards raster by hand`() {
             let cards = Particle.Cards(frame: .unit)
-            Self.record("Particle.Cards.raster", expected: 1) { Benchmark.consume(cards.raster) }
+            Self.record("Particle.Cards.raster", expected: 1) { do { Benchmark.consume(try cards.raster) } catch {} }
         }
 
         @Test
@@ -106,7 +188,7 @@
         @Test
         func `Light raster by hand`() {
             let light = Particle.Light(frame: .unit)
-            Self.record("Particle.Light.raster", expected: 1) { Benchmark.consume(light.raster) }
+            Self.record("Particle.Light.raster", expected: 1) { do { Benchmark.consume(try light.raster) } catch {} }
         }
 
         @Test
@@ -119,7 +201,7 @@
         @Test
         func `Light sum by hand`() {
             let light = Particle.Light(frame: .unit)
-            Self.record("Particle.Light.sum", expected: 1) { Benchmark.consume(light.sum) }
+            Self.record("Particle.Light.sum", expected: 1) { do { Benchmark.consume(try light.sum) } catch {} }
         }
 
         @Test

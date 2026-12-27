@@ -20,6 +20,6 @@ extension Particle.Population {
     }
 
     public var particles: some Swift.Sequence<Ordinal> {
-        (0..<Int(clamping: count)).lazy.map { Ordinal(UInt($0)) }
+        (0..<Int(clamping: count).magnitude).lazy.map { Ordinal($0) }
     }
 }

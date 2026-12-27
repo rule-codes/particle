@@ -105,3 +105,19 @@ extension `Particle Tests`.`A particle's place follows from the seed, the partic
         #expect(Particle.Shutter.closed.instants(closing: Tests.seconds(1000)) == [Tests.seconds(1000)])
     }
 }
+
+extension `Particle Tests`.`A particle's place follows from the seed, the particle and the instant alone` {
+    @Test
+    func `A shutter of one sample or none reads its closing alone, however long it is open`() {
+        for samples in [0, 1] as [Cardinal] {
+            #expect(Particle.Shutter(open: Tests.seconds(40), samples: samples).instants(closing: Tests.seconds(1000)) == [Tests.seconds(1000)])
+        }
+        #expect(Particle.Shutter(open: Tests.seconds(-40), samples: 3).instants(closing: Tests.seconds(1000)) == [Tests.seconds(1000)])
+    }
+
+    @Test
+    func `An orbit without a shear turns every distance alike`() {
+        let orbit = Particle.Orbit(rate: Angle.Radian.Value(0.7), radius: 1)
+        #expect(orbit.angle(at: 0.2, after: 2) == 1.4 && orbit.angle(at: 5, after: 2) == 1.4)
+    }
+}

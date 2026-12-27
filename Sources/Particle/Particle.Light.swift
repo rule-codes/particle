@@ -9,21 +9,13 @@ extension Particle {
 
         public let footprint: Double
 
-        public let width: Cardinal
-
-        public let height: Cardinal
-
         var additions: [Addition]
 
         public init(frame: Picture.Plane.Rectangle, scale: Double = 1, footprint: Double = 1.25) {
             let scale = scale > 0 && scale.isFinite ? scale : 1
-            let across = Swift.max(((frame.urx.underlying - frame.llx.underlying) * scale).rounded(.up), 0)
-            let down = Swift.max(((frame.ury.underlying - frame.lly.underlying) * scale).rounded(.up), 0)
             self.frame = frame
             self.scale = scale
             self.footprint = Swift.max(footprint, 1)
-            self.width = Cardinal(UInt(across))
-            self.height = Cardinal(UInt(down))
             self.additions = []
         }
     }
@@ -79,19 +71,17 @@ extension Particle.Light {
     }
 
     public mutating func add(_ other: Self) throws(Particle.Light.Error) {
-        guard other.frame == frame, other.scale == scale, other.width == width, other.height == height else { throw .mismatch }
+        guard other.frame == frame, other.scale == scale else { throw .mismatch }
         additions.append(.light(other))
     }
 }
 
 extension Particle.Light {
     public var raster: Raster<Picture.Pixel> {
-        var pixels = sums
-        for index in pixels.indices { pixels[index].alpha = Swift.min(pixels[index].alpha, 1) }
-        do throws(Raster<Picture.Pixel>.Error) {
-            return try Raster(width: width, height: height, pixels: pixels)
-        } catch {
-            preconditionFailure("the light holds a pixel for every place of its raster")
+        get throws(Raster<Picture.Pixel>.Error) {
+            var sums = try sums
+            for index in sums.values.indices { sums.values[index].alpha = Swift.min(sums.values[index].alpha, 1) }
+            return try Raster(width: Cardinal(sums.width.magnitude), height: Cardinal(sums.height.magnitude), pixels: sums.values)
         }
     }
 
@@ -104,12 +94,18 @@ extension Particle.Light {
     }
 
     public var sum: SIMD4<Float> {
-        sums.reduce(.zero) { $0 + $1.lanes }
+        get throws(Raster<Picture.Pixel>.Error) {
+            try sums.values.reduce(.zero) { $0 + $1.lanes }
+        }
     }
 }
 
 extension Particle.Light: Picture.Image.Drawing {
     public func raster(through renderer: Picture.Renderer) throws(Picture.Renderer.Error) -> Raster<Picture.Pixel> {
-        raster
+        do throws(Raster<Picture.Pixel>.Error) {
+            return try raster
+        } catch {
+            throw .drawing(Picture.Image.Failure(error))
+        }
     }
 }

@@ -66,4 +66,15 @@ extension `Particle Tests`.`A view sees a place as its camera does` {
         #expect(Particle.Clearance.opacity(at: Tests.at(150, 120), among: [clearance, clearance]) == 0.1)
         #expect(Particle.Clearance.opacity(at: Tests.at(150, 120), among: [Particle.Clearance]()) == 1)
     }
+
+    @Test
+    func `A place at the near end of the view is seen`() throws {
+        let camera = try Picture.Scene.Camera(
+            projection: .perspective(fieldOfView: Angle.Radian.Value(0.6), aspect: 16 / 9, near: 0.5, far: 100, depth: .unit),
+            at: Point(x: 0, y: 0, z: 0)
+        )
+        let view = Particle.View(camera: camera, viewport: Self.viewport)
+        #expect(view.sight(of: Point(x: 0, y: 0, z: -0.5))?.depth == 0)
+        #expect(view.sight(of: Point(x: 0, y: 0, z: -0.49)) == nil)
+    }
 }

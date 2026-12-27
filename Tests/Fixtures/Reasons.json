@@ -1,0 +1,170 @@
+[
+  {
+    "place": "Sources/Particle/Particle.Cards.swift draw index",
+    "digest": "62fc963b3bd16bfb-05e18cf6ad178f3b",
+    "claim": "safe",
+    "reason": "draw(_:into:width:height:) is called only by raster, with the array of width times height pixels that raster made. row and column run between the bounds that Particle.cell(_:from:below:) gave above: 0 up to height - 1 and 0 up to width - 1, so row &* width &+ column lies below width times height.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Clearance.swift Particle.Clearance.opacity comparison",
+    "digest": "847e482b9b9ca84a",
+    "claim": "unnoticeable",
+    "reason": "At a gap equal to the feather the easing is at its end, 1, and floor + (1 - floor) * 1 is 1 for every floor an opacity can have, from 0 to 1. That is what the guard returns.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Confetti.Piece.swift init index",
+    "digest": "56d1956ecbc5d2ef-de24ca745e6dd08a",
+    "claim": "safe",
+    "reason": "The guard at the top of this initializer leaves when colours is empty, and Particle.cell(_:from:below:) gives a whole number from 0 up to colours.count - 1.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Drift.swift wrapped unseen",
+    "digest": "e0e46b0304d782fa-ccc6b088f13289cf",
+    "claim": "safe",
+    "reason": "The call hands over two Double values, value and length, and the remainder of floating-point numbers is defined for every pair of them: it gives no number where there is none.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Formation.Walk.swift dot index",
+    "digest": "23d6576b6e748a45-9d4a6b542171bdcc",
+    "claim": "safe",
+    "reason": "last starts at the smaller of legs.count and poses.count less 1, the guard after it leaves when that is below 0, and the loop only lowers it while it is above 0.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Formation.Walk.swift dot index",
+    "digest": "2f4bb59731c7716c-9d4a6b542171bdcc",
+    "claim": "safe",
+    "reason": "Walk.init makes the orders of every leg with one entry for each of grains, both are constants, and the guard at the top of this function leaves unless place is below grains.count; place is made of an Ordinal, so it is not negative.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Formation.Walk.swift dot index",
+    "digest": "3f56fc82daf41a17-9d4a6b542171bdcc",
+    "claim": "safe",
+    "reason": "Walk.init makes legs from formation.steps and casts, which holds one cast for each step, so there is one leg for each step; formation and legs are constants, and the loop goes on only where index is below legs.count.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Formation.Walk.swift dot index",
+    "digest": "94ab5a8cb4d664d2-9d4a6b542171bdcc",
+    "claim": "safe",
+    "reason": "last starts at the smaller of legs.count and poses.count less 1, the guard after it leaves when that is below 0, and the loop only lowers it while it is above 0.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Leg.swift share index",
+    "digest": "fafe24fade2d7b04-47fb43b9d8f8ce38",
+    "claim": "safe",
+    "reason": "Particle.Formation.Walk.dot(_:_:_:) is the only caller, and leaves unless place is below grains.count. Walk.init makes every Leg with one order for each of grains.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Light.Sums.swift Particle.Light.Sums.line comparison",
+    "digest": "03550073b432fdf0",
+    "claim": "unnoticeable",
+    "reason": "Only a streak of exactly a millionth of a pixel changes: it is spread as a line in place of a point. The light of a pixel then differs by the square of that length over the radius, less than a part in a million million, which a Float does not hold.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Light.Sums.swift Particle.Light.Sums.line comparison",
+    "digest": "87ae9cc2a5b6541d",
+    "claim": "unnoticeable",
+    "reason": "The bounds inside the condition only leave out columns that the streak does not reach in this row, where weight gives 0. With the change a slanted streak runs through its whole width in every row, and a level one divides by 0 into minus and plus infinity, which bound nothing. Only the speed changes.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Light.Sums.swift add index",
+    "digest": "d4a782da27427d0b-108524898ad9325a",
+    "claim": "safe",
+    "reason": "index comes from values.indices, and the loop changes the elements of values and never their number: zip holds the indices of values as they were at its start.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Light.Sums.swift deposit index",
+    "digest": "269d50e67eea5ed3-b41ed226066eb0b3",
+    "claim": "safe",
+    "reason": "The condition above holds row between 0 and height - 1, and column runs from at least 0 through at most width - 1, so base &+ column lies below width times height, the number of values Sums.init makes; nothing changes that number.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Light.Sums.swift deposit index",
+    "digest": "b33fde60676d143d-b41ed226066eb0b3",
+    "claim": "safe",
+    "reason": "weights is what the first loop of deposit filled: for each row from rows.low through rows.high one entry for each column of span(row). This loop goes through the same rows with the same spans, index counts the entries of the rows before, and column lies between span.low and span.high.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Light.Sums.swift deposit index",
+    "digest": "b7e40c9d59c7e45f-b41ed226066eb0b3",
+    "claim": "safe",
+    "reason": "start is the number of entries before this row less span.low, the append above added one entry for each column from span.low through span.high, and column runs between these two.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Light.Sums.swift deposit unseen",
+    "digest": "21799202eeb20df9-b41ed226066eb0b3",
+    "claim": "safe",
+    "reason": "span(_:) gives both ends through Particle.cell(_:from:below:) with the same bounds, which keeps their order, and columns gives a first column at most one radius left of its place and a last one a radius right of it. The radius is at least the footprint, which Light.init keeps at 1 or more, so the last is never before the first and the count is 1 or more: the guard at the top has let through only what reaches the raster, so no place is so large that a radius is lost in its rounding.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Points.swift home index",
+    "digest": "4db8fda962de474e-45ddb53765657505",
+    "claim": "safe",
+    "reason": "places is a constant that the only initializer that writes it refuses when it is empty, and index is what Particle.cell(_:from:below:) gave: a whole number from 0 up to places.count - 1.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Trace.swift spot index",
+    "digest": "3c80d39ee603e421-95bd916470dd3246",
+    "claim": "safe",
+    "reason": "from starts at 0 and to at running.endIndex - 1, and the loop runs only while from is below to. middle lies at from or above and below to, and each pass moves from to at most to, or to to middle.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Trace.swift spot index",
+    "digest": "b582a88f121db200-95bd916470dd3246",
+    "claim": "safe",
+    "reason": "init(owning:) refuses a trace whose length is not above 0, so running is not empty. from starts at 0 and never passes to, which starts at running.endIndex - 1 and only goes down.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Trace.swift spot index",
+    "digest": "ed9affc10f9186b0-95bd916470dd3246",
+    "claim": "safe",
+    "reason": "init(owning:) refuses a trace whose length is not above 0, so pieces is not empty, and it adds one entry to running for each piece. from stays between 0 and running.endIndex - 1 in the search above.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.Trace.swift unbroken index",
+    "digest": "3deadef475d9d68f-ac785013b46df2a3",
+    "claim": "safe",
+    "reason": "at starts as the index spot(at:) found, which is one of pieces, and the line above adds 1 only below pieces.endIndex - 1 and else goes back to 0. pieces is a constant and never empty: init(owning:) refuses it.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.swift Particle.cell comparison",
+    "digest": "26268c0a06b065d9",
+    "claim": "unnoticeable",
+    "reason": "At a place equal to low the last line converts that same number, and gives low, as the guard does.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.swift Particle.cell comparison",
+    "digest": "64dbbdfa373c2f25",
+    "claim": "unnoticeable",
+    "reason": "At a place equal to high the last line converts that same number, and gives high, as the guard does.",
+    "writer": 9773
+  },
+  {
+    "place": "Sources/Particle/Particle.swift cell conversion",
+    "digest": "5672d4501ea75365-4ccb4e36820cff9e",
+    "claim": "safe",
+    "reason": "The two guards above leave only a place above low and below high, both of which are Int values: a place that is no number fails the first of them, so the conversion fits.",
+    "writer": 9773
+  }
+]

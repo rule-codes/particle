@@ -43,9 +43,9 @@ extension Particle.Spiral {
         let place = draws.pair(0)
         let side = draws.pair(1)
         let near = place.first
-        let out = near > 0 ? Double.exp(Swift.max(concentration, 0) * Double.log(near)) : 0
+        let out = concentration > 0 ? Double.exp(concentration * Double.log(near)) : 1
         let distance = inner + (reach - inner) * out
-        let arm = Swift.min(Int((place.second * Double(count)).rounded(.down)), count - 1)
+        let arm = Particle.cell((place.second * Double(count)).rounded(.down), from: 0, below: count)
         let aside: Double
         if side.first < stray {
             let round = side.second
@@ -58,7 +58,7 @@ extension Particle.Spiral {
         let height = Particle.centred(rise.first, rise.second, draws[8])
         return Polar(
             distance: distance,
-            arm: Ordinal(UInt(arm)),
+            arm: Ordinal(arm.magnitude),
             aside: aside,
             height: thickness / 2 * height * (1 - 0.6 * out)
         )
