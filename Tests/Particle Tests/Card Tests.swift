@@ -32,15 +32,15 @@ extension `Particle Tests`.`Cards are paper laid far to near` {
     }
 
     @Test
-    func `A nearer card hides a farther one, whatever order they were added in`() {
+    func `A nearer card hides a farther one, whatever order they were added in`() throws {
         let far = Particle.Card(center: Tests.at(50, 50), across: Vector(x: 20, y: 0), along: Vector(x: 0, y: 20), color: Self.blue, distance: 9)
         let near = Particle.Card(center: Tests.at(50, 50), across: Vector(x: 10, y: 0), along: Vector(x: 0, y: 10), color: Self.red, distance: 4)
         for order in [[far, near], [near, far]] {
             var cards = Particle.Cards(frame: Self.frame)
             for element in order { cards.add(element) }
-            let middle = cards.raster[x: 50, y: 50]
+            let middle = try #require(cards.raster[x: 50, y: 50])
             #expect(middle.color.red == 1 && middle.color.blue == 0 && middle.alpha == 1)
-            #expect(cards.raster[x: 35, y: 50].color.blue == 1)
+            #expect(cards.raster[x: 35, y: 50]?.color.blue == 1)
         }
     }
 
@@ -81,11 +81,11 @@ extension `Particle Tests`.`Cards are paper laid far to near` {
         #expect(lit.shine == Self.blue)
         var cards = Particle.Cards(frame: Self.frame)
         cards.add(Particle.Card(center: Tests.at(50, 50), across: Vector(x: 10, y: 0), along: Vector(x: 0, y: 10), color: Self.red, glint: 1, shine: Self.blue))
-        let middle = cards.raster[x: 50, y: 50]
+        let middle = try #require(cards.raster[x: 50, y: 50])
         #expect(middle.color.red == 0 && middle.color.blue == 1 && middle.alpha == 1)
         var half = Particle.Cards(frame: Self.frame)
         half.add(Particle.Card(center: Tests.at(50, 50), across: Vector(x: 10, y: 0), along: Vector(x: 0, y: 10), color: Self.red.faded(by: 0.5), glint: 1, shine: Self.blue))
-        #expect(abs(half.raster[x: 50, y: 50].color.blue - 0.5) < 1e-6)
+        #expect(try abs(#require(half.raster[x: 50, y: 50]).color.blue - 0.5) < 1e-6)
     }
 
     @Test
@@ -112,7 +112,7 @@ extension `Particle Tests`.`Cards are paper laid far to near` {
                 let raster = cards.raster
                 for row in (0..<Int(raster.height.rawValue)) {
                     for column in (0..<Int(raster.width.rawValue)) {
-                        guard raster[x: Ordinal(UInt(column)), y: Ordinal(UInt(row))].alpha > 0 else { continue }
+                        guard let pixel = raster[x: Ordinal(UInt(column)), y: Ordinal(UInt(row))], pixel.alpha > 0 else { continue }
                         let (x, y) = (-40 + (Double(column) + 0.5) / scale, -40 + (Double(row) + 0.5) / scale)
                         #expect(x >= extent.llx.underlying && x <= extent.urx.underlying && y >= extent.lly.underlying && y <= extent.ury.underlying)
                     }
@@ -129,14 +129,14 @@ extension `Particle Tests`.`Cards are paper laid far to near` {
     }
 
     @Test
-    func `A faded card fades its paper and its glint alike`() {
+    func `A faded card fades its paper and its glint alike`() throws {
         let card = Particle.Card(center: Tests.at(50, 50), across: Vector(x: 10, y: 0), along: Vector(x: 0, y: 10), color: Self.red, glint: 0.5, shine: Self.blue)
         #expect(card.faded(by: 1) == card)
         var cards = Particle.Cards(frame: Self.frame)
         cards.add(card.faded(by: 0.25))
         var whole = Particle.Cards(frame: Self.frame)
         whole.add(card)
-        let (faded, full) = (cards.raster[x: 50, y: 50], whole.raster[x: 50, y: 50])
+        let (faded, full) = (try #require(cards.raster[x: 50, y: 50]), try #require(whole.raster[x: 50, y: 50]))
         #expect(abs(faded.alpha - 0.25) < 1e-6)
         #expect(abs(faded.color.red - 0.25 * full.color.red) < 1e-6 && abs(faded.color.blue - 0.25 * full.color.blue) < 1e-6)
     }
@@ -148,7 +148,7 @@ extension `Particle Tests`.`Cards are paper laid far to near` {
         for order in [[red, blue], [blue, red]] {
             var cards = Particle.Cards(frame: Self.frame)
             for card in order { cards.add(card) }
-            #expect(cards.raster[x: 50, y: 50].color.blue == (order[1] == blue ? 1 : 0))
+            #expect(cards.raster[x: 50, y: 50]?.color.blue == (order[1] == blue ? 1 : 0))
         }
     }
 }

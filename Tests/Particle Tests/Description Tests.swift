@@ -82,7 +82,7 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
     }
 
     static func drawn(_ picture: Picture) throws -> Raster<Picture.Pixel> {
-        var raster = Raster<Picture.Pixel>(width: 120, height: 80, repeating: Picture.Color(red: 0.05, green: 0.05, blue: 0.1).pixel)
+        var raster = try Raster<Picture.Pixel>(width: 120, height: 80, repeating: Picture.Color(red: 0.05, green: 0.05, blue: 0.1).pixel)
         try Picture.Renderer.cpu.render(picture, into: &raster)
         return raster
     }
@@ -171,7 +171,7 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
         #expect(picture == Self.counted(count))
         #expect(count.value == 0)
         let renderer = Picture.Renderer.cpu
-        var raster = Raster<Picture.Pixel>(width: 120, height: 80, repeating: .transparent)
+        var raster = try Raster<Picture.Pixel>(width: 120, height: 80, repeating: .transparent)
         try renderer.render(picture, into: &raster)
         #expect(count.value == 1)
     }

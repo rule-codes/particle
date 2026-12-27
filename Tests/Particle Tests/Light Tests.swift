@@ -40,15 +40,15 @@ extension `Particle Tests`.`Light adds every mote's whole light` {
     }
 
     @Test
-    func `A sharp mote is about as bright at its centre as the sprite it stands for`() {
+    func `A sharp mote is about as bright at its centre as the sprite it stands for`() throws {
         var light = Particle.Light(frame: Self.frame)
         light.add(Particle.Mote(position: Tests.at(40.5, 30.5), radius: 8, color: Self.color))
-        let center = light.raster[x: 40, y: 30]
+        let center = try #require(light.raster[x: 40, y: 30])
         #expect(abs(center.color.red - Self.color.pixel.color.red) < 0.03 * Self.color.pixel.color.red)
     }
 
     @Test
-    func `A blur spreads a mote's light without changing it`() {
+    func `A blur spreads a mote's light without changing it`() throws {
         var sharp = Particle.Light(frame: Self.frame)
         var blurred = Particle.Light(frame: Self.frame)
         let mote = Particle.Mote(position: Tests.at(60, 40), radius: 1, color: Self.color)
@@ -57,7 +57,7 @@ extension `Particle Tests`.`Light adds every mote's whole light` {
         wide.blur = 9
         blurred.add(wide)
         #expect(Self.close(sharp.sum, blurred.sum))
-        #expect(blurred.raster[x: 60, y: 40].color.red < sharp.raster[x: 60, y: 40].color.red / 10)
+        #expect(try #require(blurred.raster[x: 60, y: 40]).color.red < #require(sharp.raster[x: 60, y: 40]).color.red / 10)
     }
 
     @Test
@@ -81,7 +81,7 @@ extension `Particle Tests`.`Light adds every mote's whole light` {
     }
 
     @Test
-    func `A persistence brightens a streak by a power of how much its length dims it, and 1 keeps its middle as bright as the still mote`() {
+    func `A persistence brightens a streak by a power of how much its length dims it, and 1 keeps its middle as bright as the still mote`() throws {
         let mote = Particle.Mote(position: Tests.at(20.5, 40.5), radius: 4, color: Self.color)
         var end = mote
         end.position = Tests.at(100.5, 40.5)
@@ -101,7 +101,7 @@ extension `Particle Tests`.`Light adds every mote's whole light` {
         }
         var kept = Particle.Light(frame: Self.frame)
         kept.add(trail: [mote, end], persistence: 1)
-        let (middle, centre) = (kept.raster[x: 60, y: 40].color.red, still.raster[x: 60, y: 40].color.red)
+        let (middle, centre) = (try #require(kept.raster[x: 60, y: 40]).color.red, try #require(still.raster[x: 60, y: 40]).color.red)
         #expect(abs(middle - centre) < 0.05 * centre)
         var nearer = end
         nearer.position = Tests.at(50.5, 40.5)
@@ -115,7 +115,7 @@ extension `Particle Tests`.`Light adds every mote's whole light` {
         end.position = Tests.at(110, 40.5)
         var light = Particle.Light(frame: Self.frame)
         light.add(trail: [start, end])
-        let row = (20...100).map { light.raster[x: Ordinal(UInt($0)), y: 40].color.red }
+        let row = (20...100).compactMap { light.raster[x: Ordinal(UInt($0)), y: 40]?.color.red }
         let mean = row.reduce(0, +) / Float(row.count)
         #expect(row.allSatisfy { abs($0 - mean) < 0.01 * mean })
     }
@@ -155,12 +155,12 @@ extension `Particle Tests`.`Light adds every mote's whole light` {
         }
         let picture: Picture = [light.element]
         let rasters = try (0..<2).map { _ in
-            var raster = Raster<Picture.Pixel>(width: 120, height: 80, repeating: Picture.Pixel(color: .init(red: 0.01, green: 0.02, blue: 0.03), alpha: 1))
+            var raster = try Raster<Picture.Pixel>(width: 120, height: 80, repeating: Picture.Pixel(color: .init(red: 0.01, green: 0.02, blue: 0.03), alpha: 1))
             try Picture.Renderer.cpu.render(picture, into: &raster)
             return raster
         }
         #expect(rasters.allSatisfy { $0 == rasters[0] })
-        let lit = rasters[0][x: 60, y: 40]
+        let lit = try #require(rasters[0][x: 60, y: 40])
         #expect(lit.alpha == 1)
     }
 
@@ -169,10 +169,10 @@ extension `Particle Tests`.`Light adds every mote's whole light` {
         var light = Particle.Light(frame: Self.frame)
         light.add(Particle.Mote(position: Tests.at(60.5, 40.5), radius: 5, color: Self.color))
         let backdrop = Picture.Pixel(color: .init(red: 0.1, green: 0.1, blue: 0.1), alpha: 1)
-        var raster = Raster<Picture.Pixel>(width: 120, height: 80, repeating: backdrop)
+        var raster = try Raster<Picture.Pixel>(width: 120, height: 80, repeating: backdrop)
         try Picture.Renderer.cpu.render([light.element], into: &raster)
-        let own = light.raster[x: 60, y: 40]
-        let drawn = raster[x: 60, y: 40]
+        let own = try #require(light.raster[x: 60, y: 40])
+        let drawn = try #require(raster[x: 60, y: 40])
         #expect(abs(drawn.color.red - (0.1 + own.color.red)) < 1e-5)
         #expect(raster[x: 5, y: 5] == backdrop)
     }
