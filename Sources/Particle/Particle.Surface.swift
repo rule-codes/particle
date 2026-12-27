@@ -20,11 +20,11 @@ extension Particle.Surface: Particle.Shape {
     public func home(_ draws: Particle.Draws) -> Particle.Home {
         let pair = draws.pair(0)
         let location = sampler.location(pair.first, pair.second, draws[2])
-        let normal = sampler.interpolate(normals, at: location)
-        let length = (normal.x * normal.x + normal.y * normal.y + normal.z * normal.z).squareRoot()
-        return Particle.Home(
-            place: sampler.position(of: location),
-            normal: length > 0 && length.isFinite ? Vector(x: normal.x / length, y: normal.y / length, z: normal.z / length) : nil
-        )
+        let normal = sampler.interpolate(normals, at: location).flatMap { normal in
+            let length = (normal.x * normal.x + normal.y * normal.y + normal.z * normal.z).squareRoot()
+            return length > 0 && length.isFinite
+                ? Vector(x: normal.x / length, y: normal.y / length, z: normal.z / length) : nil
+        }
+        return Particle.Home(place: location.position, normal: normal)
     }
 }
