@@ -1,3 +1,4 @@
+import IETF_RFC_9923
 import Particle
 import Picture_CPU
 import Picture_Coder
@@ -69,16 +70,16 @@ extension `Particle Tests`.`Light and cards are descriptions, drawn by the rende
     }
 
     static func digest(_ raster: Raster<Picture.Pixel>) -> UInt64 {
-        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        var hasher = IETF.RFC.`9923`.`FNV-1a`<UInt64>()
         for pixel in raster.pixels {
             for component in [pixel.color.red, pixel.color.green, pixel.color.blue, pixel.alpha] {
                 let bits = component.bitPattern
                 for byte in [bits & 0xff, bits >> 8 & 0xff, bits >> 16 & 0xff, bits >> 24] {
-                    hash = (hash ^ UInt64(byte)) &* 0x100_0000_01b3
+                    hasher.update(with: UInt8(byte))
                 }
             }
         }
-        return hash
+        return hasher.value
     }
 
     static func drawn(_ picture: Picture) throws -> Raster<Picture.Pixel> {

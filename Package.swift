@@ -11,6 +11,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/ballistics", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9923", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-14496-22", branch: "main"),
         .package(url: "https://github.com/rule-codes/matrix", branch: "main"),
         .package(url: "https://github.com/rule-codes/mesh", branch: "main"),
@@ -51,6 +52,7 @@ let package = Package(
             name: "Particle Tests",
             dependencies: [
                 .target(name: "Particle"),
+                .product(name: "IETF RFC 9923", package: "ietf-rfc-9923"),
                 .product(name: "ISO 14496-22 Test Support", package: "iso-14496-22"),
                 .product(name: "Numeric", package: "numeric"),
                 .product(name: "Picture", package: "picture"),
