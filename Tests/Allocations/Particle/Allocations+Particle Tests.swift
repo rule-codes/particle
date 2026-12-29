@@ -36,8 +36,8 @@
 
         static let frame = Picture.Plane.Rectangle(llx: 0, lly: 0, urx: 1000, ury: 600)
 
-        static var camera: Picture.Scene.Camera {
-            .perspective(distance: 1600, scale: 1, viewport: frame, near: 40, far: 20000, depth: .unit)
+        static func camera() throws -> Picture.Scene.Camera {
+            try .init(distance: 1600, scale: 1, viewport: frame, near: 40, far: 20000, depth: .unit)
         }
 
         static func font() -> ISO.`14496`.`22`.FontFile {
@@ -323,8 +323,8 @@
         }
 
         @Test
-        func `View by hand`() {
-            let camera = Self.camera
+        func `View by hand`() throws {
+            let camera = try Self.camera()
             Self.record("Particle.View.init(camera:viewport:model:focus:)", expected: 0) {
                 Benchmark.consume(Particle.View(camera: camera, viewport: Self.frame))
             }
@@ -346,8 +346,8 @@
         }
 
         @Test
-        func `Confetti cards by hand`() {
-            let view = Particle.View(camera: Self.camera, viewport: Self.frame)
+        func `Confetti cards by hand`() throws {
+            let view = Particle.View(camera: try Self.camera(), viewport: Self.frame)
             let confetti = Particle.Confetti(
                 pieces: Particle.Confetti.burst(
                     from: Point(x: 0, y: 0, z: 0),

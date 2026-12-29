@@ -8,26 +8,25 @@ extension `Particle Tests` {
 
 extension `Particle Tests`.`Confetti flies out of a burst and falls through the frame` {
     static let frame = `Particle Tests`.rectangle(0, 0, 1000, 600)
-    static let view = Particle.View(
-        camera: .perspective(distance: 1600, scale: 1, viewport: frame, near: 40, far: 20000, depth: .unit),
-        viewport: frame
-    )
+    static func view() throws -> Particle.View {
+        .init(camera: try .init(distance: 1600, scale: 1, viewport: frame, near: 40, far: 20000, depth: .unit), viewport: frame)
+    }
     static let population = Particle.Population(seed: Threefry.Key(5, 1), count: 60)
     static let colours = [Picture.Color.white, .black]
 
     @Test
-    func `A burst has a scrap for each particle and shows none before it starts`() {
+    func `A burst has a scrap for each particle and shows none before it starts`() throws {
         let burst = Particle.Confetti(pieces: Particle.Confetti.burst(from: Point(x: 0, y: 0, z: 0), Self.population, colours: Self.colours))
         #expect(burst.pieces.count == 60)
-        #expect(burst.cards(after: 0, through: Self.view).isEmpty)
-        #expect(!burst.cards(after: 0.2, through: Self.view).isEmpty)
+        #expect(try burst.cards(after: 0, through: Self.view()).isEmpty)
+        #expect(try !burst.cards(after: 0.2, through: Self.view()).isEmpty)
         #expect(Particle.Confetti.burst(from: Point(x: 0, y: 0, z: 0), Self.population, colours: []).isEmpty)
     }
 
     @Test
-    func `What drifts starts above the frame and comes into it`() {
+    func `What drifts starts above the frame and comes into it`() throws {
         let drift = Particle.Confetti(pieces: Particle.Confetti.drift(over: 1000, 600, for: 1, Self.population, colours: Self.colours))
-        #expect(drift.cards(after: 0.05, through: Self.view).count < drift.cards(after: 3, through: Self.view).count)
+        #expect(try drift.cards(after: 0.05, through: Self.view()).count < drift.cards(after: 3, through: Self.view()).count)
     }
 }
 
@@ -38,7 +37,7 @@ extension `Particle Tests`.`Confetti flies out of a burst and falls through the 
         #expect(Particle.Confetti.Piece(from: Point(x: 0, y: 0, z: 0), after: 0, velocity: Vector(x: .nan, y: 0, z: 0), colours: Self.colours, draws: draws) == nil)
         let burst = Particle.Confetti(pieces: Particle.Confetti.burst(from: Point(x: 0, y: 0, z: 0), Self.population, colours: Self.colours))
         let everywhere = Particle.Clearance(region: `Particle Tests`.rectangle(-5000, -5000, 10000, 10000), feather: 1)
-        #expect(burst.cards(after: 0.2, through: Self.view, clearing: [everywhere]).isEmpty)
+        #expect(try burst.cards(after: 0.2, through: Self.view(), clearing: [everywhere]).isEmpty)
         let colours = Set(burst.pieces.map(\.colour))
         #expect(colours == Set(Self.colours))
     }
@@ -68,7 +67,7 @@ extension `Particle Tests`.`Confetti flies out of a burst and falls through the 
     @Test
     func `A scrap whose reach only touches the frame is not drawn, and one a hair nearer is`() throws {
         let frame = `Particle Tests`.rectangle(0, 0, 1024, 512)
-        let camera = Picture.Scene.Camera.perspective(distance: 1024, scale: 1, viewport: frame, near: 64, far: 4096, depth: .unit)
+        let camera = try Picture.Scene.Camera(distance: 1024, scale: 1, viewport: frame, near: 64, far: 4096, depth: .unit)
         let view = Particle.View(camera: camera, viewport: frame)
         for (x, y) in [(-517.0, 0.0), (517, 0), (0, 261), (0, -261)] {
             #expect(try Self.still(at: x, y).cards(after: 1, through: view).isEmpty, "\(x), \(y)")
@@ -80,7 +79,7 @@ extension `Particle Tests`.`Confetti flies out of a burst and falls through the 
     func `A scrap faded to a hundredth is not drawn, and one faded less is`() throws {
         for (floor, count) in [(0.01, 0), (0.02, 1)] {
             let clearance = Particle.Clearance(region: Self.frame, floor: floor, feather: 1)
-            #expect(try Self.still(at: 0, 0).cards(after: 1, through: Self.view, clearing: [clearance]).count == count)
+            #expect(try Self.still(at: 0, 0).cards(after: 1, through: Self.view(), clearing: [clearance]).count == count)
         }
     }
 }
