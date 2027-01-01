@@ -1,4 +1,5 @@
 public import Picture
+import Standard_Library_Extensions
 
 extension Particle {
     public struct Trace: Sendable, Hashable {
@@ -80,13 +81,9 @@ extension Particle.Trace {
 
 extension Particle.Trace {
     func spot(at distance: Double) -> (index: Int, piece: Piece, share: Double) {
-        var (from, to) = (0, running.endIndex - 1)
-        while from < to {
-            let middle = from &+ (to &- from) / 2
-            if running[middle] < distance { from = middle &+ 1 } else { to = middle }
-        }
-        let piece = pieces[from]
-        return (from, piece, Swift.min(Swift.max((distance - (running[from] - piece.length)) / piece.length, 0), 1))
+        let index = running.dropLast().index(partitioning: { $0 >= distance })
+        let piece = pieces[index]
+        return (index, piece, Swift.min(Swift.max((distance - (running[index] - piece.length)) / piece.length, 0), 1))
     }
 
     func around(_ distance: Double) -> Double {
