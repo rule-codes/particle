@@ -2,7 +2,7 @@ public import Picture
 public import Vector
 
 extension Particle {
-    public struct Box: Sendable, Hashable {
+    public struct Box: Hashable {
         public var center: Point<3, Double>
 
         public var size: Vector<3, Double>

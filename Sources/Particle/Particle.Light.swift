@@ -2,7 +2,7 @@ import Numeric
 public import Picture
 
 extension Particle {
-    public struct Light: Sendable, Hashable {
+    public struct Light: Hashable {
         public let frame: Picture.Plane.Rectangle
 
         public let scale: Double

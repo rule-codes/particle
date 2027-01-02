@@ -3,7 +3,7 @@ public import Picture
 import Vector
 
 extension Particle {
-    public struct Disc: Sendable, Hashable {
+    public struct Disc: Hashable {
         public var center: Point<3, Double>
 
         public var radius: Double

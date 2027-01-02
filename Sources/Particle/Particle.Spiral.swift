@@ -5,7 +5,7 @@ import Vector
 
 extension Particle {
     @Memberwise
-    public struct Spiral: Sendable, Hashable {
+    public struct Spiral: Hashable {
         public var arms: Cardinal
 
         public var inner: Double

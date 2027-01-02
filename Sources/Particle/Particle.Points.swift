@@ -3,7 +3,7 @@ public import Threefry
 public import Vector
 
 extension Particle {
-    public struct Points: Sendable, Hashable {
+    public struct Points: Hashable {
         public let places: [Point<3, Double>]
 
         public let normal: Vector<3, Double>?

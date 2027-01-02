@@ -3,7 +3,7 @@ import Picture
 public import Vector
 
 extension Particle {
-    public struct Surface: Sendable {
+    public struct Surface {
         public let sampler: Mesh<Point<3, Double>>.Sampler<Double>
 
         public let normals: [Vector<3, Double>]
