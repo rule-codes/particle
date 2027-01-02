@@ -49,13 +49,6 @@
     "writer": 12553
   },
   {
-    "place": "Sources/Particle/Particle.Light.Sums.swift add index",
-    "digest": "d4a782da27427d0b-aab5ddef2891552e",
-    "claim": "safe",
-    "reason": "index comes from values.indices, and the loop changes the elements of values and never their number: zip holds the indices of values as they were at its start.",
-    "writer": 12553
-  },
-  {
     "place": "Sources/Particle/Particle.Light.Sums.swift deposit index",
     "digest": "b7e40c9d59c7e45f-10f9353fa034317f",
     "claim": "safe",
