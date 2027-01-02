@@ -5,7 +5,8 @@ let package = Package(
     name: "particle",
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
     products: [
-        .library(name: "Particle", targets: ["Particle"])
+        .library(name: "Particle", targets: ["Particle"]),
+        .library(name: "Particle Test Support", targets: ["Particle Test Support"]),
     ],
     traits: [],
     dependencies: [
@@ -48,10 +49,19 @@ let package = Package(
                 .product(name: "Vector Angle", package: "vector"),
             ]
         ),
+        .target(
+            name: "Particle Test Support",
+            dependencies: [
+                .target(name: "Particle")
+            ]
+        ),
         .testTarget(
             name: "Particle Tests",
             dependencies: [
                 .target(name: "Particle"),
+                .target(name: "Particle Test Support"),
+                .product(name: "Threefry", package: "threefry"),
+                .product(name: "Vector", package: "vector"),
                 .product(name: "IETF RFC 9923", package: "ietf-rfc-9923"),
                 .product(name: "ISO 14496-22 Test Support", package: "iso-14496-22"),
                 .product(name: "Numeric", package: "numeric"),
